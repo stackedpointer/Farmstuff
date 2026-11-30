@@ -1,0 +1,4 @@
+land_class,max_acres,subsidy_share,priority_weight
+marginal,2.47,0.50,1.50
+small,4.94,0.35,1.25
+other,999999,0.15,1.00

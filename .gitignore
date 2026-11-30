@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+# trained models are rebuilt by `python main.py train` (metrics JSON files are kept)
+ml/saved/*.pkl
+# results of each run
+output/
+# real data you add by hand (large)
+data/raw/crop_production.csv

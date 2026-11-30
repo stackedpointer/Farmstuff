@@ -1,0 +1,9 @@
+{
+  "data": "SYNTHETIC",
+  "rows": 2400,
+  "test_years": "2019-2023",
+  "mae_q_ha": 1.221,
+  "baseline_mae_q_ha": 2.554,
+  "mae_pct": 6.58,
+  "baseline_mae_pct": 13.77
+}

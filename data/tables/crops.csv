@@ -1,0 +1,11 @@
+crop,season,n_kg_ha,p_kg_ha,k_kg_ha,price_rs_per_q,typical_yield_q_ha,r0
+rice,kharif,120,60,40,2369,45,0.55
+maize,kharif,120,60,40,2400,30,0.55
+cotton,kharif,150,60,60,7710,20,0.60
+mungbean,kharif,20,40,0,8768,8,0.75
+blackgram,kharif,20,40,0,7800,8,0.75
+pigeonpeas,kharif,25,50,0,8000,12,0.75
+mothbeans,kharif,10,40,0,6000,5,0.80
+chickpea,rabi,20,40,0,5875,18,0.75
+lentil,rabi,20,40,0,7000,12,0.75
+kidneybeans,rabi,100,60,40,9000,15,0.60

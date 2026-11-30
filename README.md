@@ -1,0 +1,125 @@
+# Crop Recommendation & Fair Resource Allocation System
+
+**Problem (statement 13):** agriculture departments hand out limited fertiliser and subsidy
+without prioritisation or optimisation, which causes wastage or leaves critical needs unmet.
+
+**What this program does** (terminal only):
+
+1. **Recommends crops** that suit each farmer's soil and climate **and** can be supported with the fertiliser actually in stock.
+2. **Works out each farmer's real need**, adjusted for their soil (ML estimate if there's no soil test).
+3. **Shares fertiliser and subsidy fairly**, using a priority heap: expected extra income per rupee × a small-farmer bonus.
+4. **Uses substitutes when DAP runs out** (SSP, NPK mixes). A knapsack DP picks the cheapest mix.
+5. **Keeps a waitlist** that is served automatically when new stock arrives.
+6. **Explains every decision** in one line.
+7. **Compares itself with first-come-first-served (FCFS)** to show it's better.
+
+**Novelty:** crop advice usually ignores whether fertiliser is available, and allocation is usually done by hand or FCFS.
+This system links the two and adds substitutes and explanations.
+
+---
+
+## Quick start
+
+```bash
+pip install -r requirements.txt
+python main.py setup          # download data, make practice data, train the 3 ML models (~10 s)
+
+python main.py recommend      # top 3 crops per farmer
+python main.py allocate       # share stock + subsidy, save output/allocations.csv
+python main.py restock DAP 1000            # new stock arrives -> serve the waitlist
+python main.py compare        # full system vs first-come-first-served
+python main.py check          # brute-force check of the greedy heap order
+python -m pytest -q           # tests
+```
+
+Use your own files with `python main.py allocate my_farmers.csv my_stock.csv`
+(same columns as `data/sample/`). `--min-share 0` turns off the fairness floor (default 25%).
+
+## Results on the sample season (60 farmers, DAP short)
+
+| Measure | FCFS (today) | Priority, no substitutes | **Full system** |
+|---|---|---|---|
+| Extra income created | ₹8.75 lakh | ₹13.1 lakh | **₹17.3 lakh** |
+| Farmers fully served | 19 | 18 | **41** |
+| Farmers with nothing | 37 | 0 | **0** |
+| Avg need met: small + marginal | 37% | 56% | **90%** |
+| Wasted nutrients (kg above need) | 395 | 134 | 241 |
+
+Brute-force check: on groups of 6 farmers, the heap's order reaches **85–100%** of the best possible order.
+
+---
+
+## How it works
+
+```
+farmers.csv + stock.csv
+   │
+   ├─ ML 2: soil estimate (if no soil test) ──► need = dose × soil adjustment × area
+   ├─ ML 1: crop fit + ML 3: yield level ─────► top-3 crops (heap), chosen crop
+   └─ ML 3: yield level + response curve ─────► extra income → priority score
+                     │
+   Max-heap allocation (round 1: everyone up to 25%, round 2: top up by priority)
+      ├─ DAP first → if it runs out, knapsack DP picks substitutes
+      └─ not enough → waitlist (max-heap) ◄── restock
+                     │
+   explanation per farmer → terminal table + output/allocations.csv
+```
+
+### Where ML is used
+
+| Model | File | Data | Result |
+|---|---|---|---|
+| Crop fit (Random Forest) | `ml/train_crop_model.py` | `crop_recommendation.csv` (**real**, public) | 99.5% accuracy, but the data is very clean, so don't over-trust it (notebook 01) |
+| Soil estimate (k-nearest neighbours) | `ml/train_soil_model.py` | `soil_samples_SYNTHETIC.csv` | about equal to the district average on this practice data (notebook 02) |
+| Yield level (XGBoost) | `ml/train_yield_model.py` | `yield_history_SYNTHETIC.csv` (uses real `crop_production.csv` if you add it) | 6.6% error vs 13.8% for the district-average baseline (notebook 03) |
+
+### Where DSA is used
+
+| Structure | File | Job |
+|---|---|---|
+| Max-heap (hand-written) | `dsa/heap.py` | serving order, waitlist, top-3 crops |
+| Knapsack DP (hand-written) | `dsa/knapsack.py` | cheapest substitute mix when DAP runs out |
+| Queue (hand-written linked list) | `dsa/queue.py` | first-come-first-served baseline |
+| Merge sort (hand-written) | `dsa/merge_sort.py` | ranking in reports |
+| Hash maps (dict) | `core/loader.py` | O(1) lookup of crops, products, farmers |
+| Greedy + brute force | `core/allocate.py`, `eval/brute_force.py` | allocation, and checking how good it is |
+
+---
+
+## What takes time (measured on the sample: 60 farmers)
+
+| Step | Time | Grows with | Note |
+|---|---|---|---|
+| `python main.py train` (all 3 models) | ~7 s | dataset size | one-time. The Random Forest with 5-fold cross-validation is the slowest part |
+| Loading the 3 saved models | ~0.7 s | — | every run |
+| **ML predictions in `prepare`** | **~1.4 s** | farmers × crops | **biggest cost per run.** One `predict` call per farmer per crop (60 crop-fit + 420 yield calls). Fine for hundreds of farmers; for thousands, predict all farmers in one batch call |
+| Allocation (heap + knapsack DP) | ~0.17 s | farmers × (bags × need) | the DP is `bags × T` per farmer; even a large farm (150 kg P) takes ~0.03 s |
+| `compare` | ~3 s | farmers × FCFS orders | runs FCFS 20 times plus our method twice |
+| **`check` (brute force)** | **~9 s** | **n! orders** | 6 farmers = 720 orders; 8 = 40,320 (minutes); 10 = 3.6 million (hours). Only for testing |
+| Running all 4 notebooks | ~20 s | — | — |
+
+## Honest limits
+
+- **Practice data:** soil samples and yield history are **synthetic** (files end in `_SYNTHETIC`), because Soil Health Card and district yield data couldn't be downloaded automatically. Same columns as the real data, so they can be swapped in later.
+- **Sample farmers are made up:** real farmer records aren't public. Doses, prices (≈ MSP 2025-26) and nutrient contents follow real figures.
+- **Crop dataset:** it has no wheat or mustard and doesn't match Haryana's climate well (e.g. cotton is rarely recommended), and its units are unclear. Notebook 01 shows this.
+- **Response curve is assumed:** fertiliser response uses a standard quadratic-plateau curve, not field trials.
+- **Substitutes match nutrients:** SSP and DAP behave a little differently in soil. The tool matches N, P and K, which is the standard advice.
+
+## Folder structure
+
+```
+main.py              terminal commands
+data/
+  download.py        gets the real crop dataset
+  generate_synthetic.py   practice soil + yield data
+  tables/            crops, products, districts, subsidy rules
+  sample/            sample farmers + stock (generate.py makes them)
+  raw/               datasets
+ml/                  3 training scripts + predict.py (one place to ask ML) + saved/
+dsa/                 heap, queue, merge sort, knapsack: all hand-written
+core/                loader, need, recommend, pipeline, substitute, allocate, waitlist, explain, report
+eval/                fcfs, compare, brute_force
+notebooks/           01–04 EDA and results
+tests/               DSA checked against brute force; allocation rules
+```

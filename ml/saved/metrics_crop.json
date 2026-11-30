@@ -1,0 +1,27 @@
+{
+  "rows": 1000,
+  "crops": [
+    "blackgram",
+    "chickpea",
+    "cotton",
+    "kidneybeans",
+    "lentil",
+    "maize",
+    "mothbeans",
+    "mungbean",
+    "pigeonpeas",
+    "rice"
+  ],
+  "test_accuracy": 0.995,
+  "cv5_accuracy": 0.997,
+  "majority_baseline_accuracy": 0.1,
+  "feature_importance": {
+    "N": 0.177,
+    "P": 0.082,
+    "K": 0.121,
+    "temperature": 0.082,
+    "humidity": 0.258,
+    "ph": 0.072,
+    "rainfall": 0.208
+  }
+}
