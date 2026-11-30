@@ -119,7 +119,7 @@ farmers.csv + stock.csv
 | Max-heap (hand-written) | `dsa/heap.py` | serving order, waitlist, top-3 crops |
 | Knapsack DP (hand-written) | `dsa/knapsack.py` | cheapest substitute mix when DAP runs out |
 | Queue (hand-written linked list) | `dsa/queue.py` | first-come-first-served baseline |
-| Merge sort (hand-written) | `dsa/merge_sort.py` | ranking in reports |
+| Python `sorted()` (built-in, stable) | `core/report.py` | ranking in reports |
 | Hash maps (dict) | `core/loader.py` | O(1) lookup of crops, products, farmers |
 | Greedy + brute force | `core/allocate.py`, `eval/brute_force.py` | allocation, and checking how good it is |
 
@@ -165,7 +165,7 @@ data/
   sample/            sample farmers + stock (generate.py makes them)
   raw/               datasets
 ml/                  3 training scripts + predict.py (one place to ask ML) + saved/
-dsa/                 heap, queue, merge sort, knapsack: all hand-written
+dsa/                 heap, queue, knapsack: all hand-written
 core/                loader, register, need, recommend, pipeline, substitute, allocate, waitlist, explain, report
 eval/                fcfs, compare, brute_force
 notebooks/           01–04 EDA and results

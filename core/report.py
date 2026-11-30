@@ -5,7 +5,6 @@ import csv
 from core import need as N
 from core.explain import explain
 from core.waitlist import waitlist_positions
-from dsa.merge_sort import merge_sort
 
 PRODUCT_ORDER = ("DAP", "SSP", "NPK_12_32_16", "NPK_10_26_26", "urea", "MOP")
 SHORT = {"NPK_12_32_16": "NPK12", "NPK_10_26_26": "NPK10"}
@@ -25,7 +24,7 @@ def products_text(products):
 
 
 def priority_ranks(farmers):
-    ordered = merge_sort(farmers, key=lambda f: f.priority, reverse=True)
+    ordered = sorted(farmers, key=lambda f: f.priority, reverse=True)   # stable sort
     ranks = {}
     for i, f in enumerate(ordered):
         ranks[f.farmer_id] = i + 1
@@ -50,7 +49,7 @@ def print_recommendations(farmers):
 def print_allocations(farmers, allocations, waitlist, state, start_stock, start_budget):
     ranks = priority_ranks(farmers)
     positions = waitlist_positions(waitlist)
-    ordered = merge_sort(farmers, key=lambda f: ranks[f.farmer_id])
+    ordered = sorted(farmers, key=lambda f: ranks[f.farmer_id])
 
     print("\nALLOCATION (in priority order)")
     line()
@@ -87,7 +86,7 @@ def write_allocations_csv(path, farmers, allocations, waitlist):
                    + [p + "_kg" for p in PRODUCT_ORDER]
                    + ["need_N", "need_P", "need_K", "got_N", "got_P", "got_K", "share_met",
                       "subsidy_rs", "extra_income_rs", "waitlist_position", "explanation"])
-        for f in merge_sort(farmers, key=lambda x: ranks[x.farmer_id]):
+        for f in sorted(farmers, key=lambda x: ranks[x.farmer_id]):
             a = allocations[f.farmer_id]
             row = [ranks[f.farmer_id], f.farmer_id, f.name, f.district, f.village, f.land_class,
                    f.acres, f.crop, f.crop_source, f.soil_source]

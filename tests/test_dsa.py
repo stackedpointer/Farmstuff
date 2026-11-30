@@ -9,7 +9,6 @@ import random
 
 from dsa.heap import MaxHeap, top_k
 from dsa.knapsack import min_cost_cover
-from dsa.merge_sort import merge_sort
 from dsa.queue import Queue
 
 
@@ -49,14 +48,6 @@ def test_queue_is_first_in_first_out():
     while q:
         out.append(q.dequeue())
     assert out == [1, 2, 3, 4]
-
-
-def test_merge_sort_matches_sorted_and_is_stable():
-    rng = random.Random(1)
-    rows = [(rng.randint(0, 5), i) for i in range(100)]
-    assert merge_sort(rows, key=lambda r: r[0]) == sorted(rows, key=lambda r: r[0])
-    assert merge_sort(rows, key=lambda r: r[0], reverse=True) == \
-        sorted(rows, key=lambda r: r[0], reverse=True)
 
 
 def brute_force_cover(items, target):
