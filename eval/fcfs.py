@@ -30,13 +30,8 @@ def standard_request(farmer, crop, products):
 def fcfs(farmers, stock, budget, products, crops, order=None):
     """order: list of farmers in arrival order (default: row order of the CSV)."""
     stock = dict(stock)
-    if order is None:
-        order = farmers          # rows are already in arrival order
-    queue = Queue(order)
-
-    allocations = {}
-    for f in farmers:
-        allocations[f.farmer_id] = Allocation(f.farmer_id)
+    queue = Queue(order if order is not None else farmers)   # rows are in arrival order
+    allocations = {f.farmer_id: Allocation(f.farmer_id) for f in farmers}
 
     while queue:
         f = queue.dequeue()
@@ -53,12 +48,10 @@ def fcfs(farmers, stock, budget, products, crops, order=None):
         # subsidy budget may only cover part of it
         subsidy = f.subsidy_share * cost
         if subsidy > budget:
-            factor = 0.0
-            if subsidy > 0:
-                factor = budget / subsidy
+            factor = budget / subsidy
             for name in take:
-                take[name] = take[name] * factor
-            cost = cost * factor
+                take[name] *= factor
+            cost *= factor
             subsidy = budget
 
         for name in take:

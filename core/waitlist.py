@@ -14,26 +14,17 @@ from dsa.heap import MaxHeap
 
 
 def save(path, farmers, allocations, state):
-    farmer_list = []
-    for f in farmers:
-        farmer_list.append(asdict(f))
-    alloc_dict = {}
-    for fid in allocations:
-        alloc_dict[fid] = asdict(allocations[fid])
     data = {"stock": state.stock, "budget": state.budget,
-            "farmers": farmer_list, "allocations": alloc_dict}
+            "farmers": [asdict(f) for f in farmers],
+            "allocations": {fid: asdict(a) for fid, a in allocations.items()}}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1))
 
 
 def load(path):
     data = json.loads(path.read_text())
-    farmers = []
-    for d in data["farmers"]:
-        farmers.append(Farmer(**d))
-    allocations = {}
-    for fid in data["allocations"]:
-        allocations[fid] = Allocation(**data["allocations"][fid])
+    farmers = [Farmer(**d) for d in data["farmers"]]
+    allocations = {fid: Allocation(**a) for fid, a in data["allocations"].items()}
     return farmers, allocations, State(data["stock"], data["budget"])
 
 
@@ -63,9 +54,7 @@ def waitlist_positions(waitlist):
     """farmer_id -> position (1 = next to be served). Pops a copy of the heap."""
     copy = MaxHeap(waitlist.items())
     positions = {}
-    position = 1
     while copy:
         _, _, f = copy.pop()
-        positions[f.farmer_id] = position
-        position += 1
+        positions[f.farmer_id] = len(positions) + 1
     return positions

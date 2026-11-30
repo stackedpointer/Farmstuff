@@ -37,7 +37,6 @@ def climate(district_row, season):
         "temperature": district_row[season + "_temp"],
         "humidity": district_row[season + "_humidity"],
         "rainfall": rain,
-        "season_rain_mm": district_row[season + "_rain_mm"],
     }
 
 
@@ -49,10 +48,7 @@ def scarcity(stock, products, total_demand):
         for name in stock:
             if name in products:
                 supply += stock[name] * products[name].pct[n] / 100
-        if total_demand[n] <= 0:
-            result[n] = 1.0
-        else:
-            result[n] = min(1.0, supply / total_demand[n])
+        result[n] = min(1.0, supply / total_demand[n]) if total_demand[n] > 0 else 1.0
     return result
 
 
@@ -63,16 +59,12 @@ def availability(crop, scarce):
     for n in NUTRIENTS:
         total_dose += crop.dose_kg_ha[n]
         weighted += crop.dose_kg_ha[n] * scarce[n]
-    if total_dose == 0:
-        return 1.0
-    return weighted / total_dose
+    return weighted / total_dose if total_dose else 1.0
 
 
 def recommend(candidates, fit, value, scarce, crops, k=3):
     """Returns [(crop, score, reason)], best first."""
-    max_value = max(value.values())
-    if max_value <= 0:
-        max_value = 1.0
+    max_value = max(value.values()) or 1.0
 
     scored = []
     for c in candidates:

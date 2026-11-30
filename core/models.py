@@ -55,8 +55,6 @@ class Farmer:
     yield_level_q_ha: float = 0.0                 # ML-predicted yield at full dose
     required: dict = field(default_factory=dict)  # kg nutrient the crop needs here
     need: dict = field(default_factory=dict)      # kg nutrient to be supplied
-    full_gain_rs: float = 0.0                     # extra income if fully supplied
-    full_cost_rs: float = 0.0                     # cost of the standard package
     priority: float = 0.0
 
 

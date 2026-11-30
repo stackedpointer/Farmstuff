@@ -10,12 +10,8 @@ def explain(farmer, alloc, priority_rank, waitlist_pos):
 
     # 1. how much they got
     if met >= FULL:
-        if farmer.land_class == "marginal":
-            parts.append(f"Full share: marginal farmer, priority #{priority_rank}")
-        elif farmer.land_class == "small":
-            parts.append(f"Full share: small farmer, priority #{priority_rank}")
-        else:
-            parts.append(f"Full share: priority #{priority_rank}")
+        who = {"marginal": "marginal farmer, ", "small": "small farmer, "}.get(farmer.land_class, "")
+        parts.append(f"Full share: {who}priority #{priority_rank}")
     elif met <= 0.01:
         parts.append("Nothing yet")
     else:
@@ -23,10 +19,7 @@ def explain(farmer, alloc, priority_rank, waitlist_pos):
 
     # 2. substitutes
     if alloc.used_substitute:
-        subs = []
-        for name in alloc.products:
-            if name in SUBSTITUTES:
-                subs.append(name)
+        subs = [name for name in alloc.products if name in SUBSTITUTES]
         parts.append("got " + " + ".join(subs) + " instead of DAP (DAP ran out, same phosphorus)")
 
     # 3. what ran out

@@ -19,7 +19,6 @@ below its recent level".
 
 Data (real):  data/raw/crop_production.csv            (Haryana, 1997-2012)
               data/raw/rainfall_haryana_monsoon.csv    (IMD, 1901-2021)
-Fallback:     data/raw/yield_history_SYNTHETIC.csv if the real files are missing.
 
 Split by time: train on years up to 2007, test on 2008-2012.
 Baseline to beat: "recent" on its own (last-3-year average).
@@ -29,7 +28,6 @@ import json
 import pathlib
 
 import joblib
-import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error
 from xgboost import XGBRegressor
@@ -38,7 +36,6 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 SAVED = ROOT / "ml" / "saved"
 TEST_YEARS = 5
-FEATURES = ["crop", "recent", "rain_ratio"]
 
 # name used in crop_production.csv -> name used in this project
 REAL_CROP_NAMES = {
@@ -100,20 +97,11 @@ def load_real():
     return df
 
 
-def load_synthetic():
-    df = pd.read_csv(RAW / "yield_history_SYNTHETIC.csv")
-    districts = pd.read_csv(ROOT / "data" / "tables" / "districts.csv").set_index("district")
-    ratios = []
-    for _, r in df.iterrows():
-        ratios.append(r["rainfall_mm"] / districts.loc[r["district"], r["season"] + "_rain_mm"])
-    df["rain_ratio"] = ratios
-    return df[["district", "crop", "year", "yield_q_ha", "rain_ratio"]]
-
-
 def load_history():
-    if (RAW / "crop_production.csv").exists() and (RAW / "rainfall_haryana_monsoon.csv").exists():
-        return load_real(), "real (crop_production.csv + IMD rainfall, Haryana)"
-    return load_synthetic(), "SYNTHETIC"
+    for name in ("crop_production.csv", "rainfall_haryana_monsoon.csv"):
+        if not (RAW / name).exists():
+            raise SystemExit(f"Missing data/raw/{name}. Run `python data/download.py` first.")
+    return load_real(), "real (crop_production.csv + IMD rainfall, Haryana)"
 
 
 # ---------------------------------------------------------------- features
@@ -121,10 +109,7 @@ def build_history_table(df):
     """(district, crop) -> {year: yield}, a hash map for quick lookups."""
     table = {}
     for _, r in df.iterrows():
-        key = (r["district"], r["crop"])
-        if key not in table:
-            table[key] = {}
-        table[key][int(r["year"])] = r["yield_q_ha"]
+        table.setdefault((r["district"], r["crop"]), {})[int(r["year"])] = r["yield_q_ha"]
     return table
 
 
@@ -150,10 +135,9 @@ def add_recent(df, history):
 
 
 def model_input(df, crop_names):
-    X = pd.DataFrame({"crop": pd.Categorical(df["crop"], categories=crop_names),
-                      "recent": df["recent"].astype(float),
-                      "rain_ratio": df["rain_ratio"].astype(float)})
-    return X
+    return pd.DataFrame({"crop": pd.Categorical(df["crop"], categories=crop_names),
+                         "recent": df["recent"].astype(float),
+                         "rain_ratio": df["rain_ratio"].astype(float)})
 
 
 def new_model():
@@ -208,5 +192,4 @@ def main():
 
 
 if __name__ == "__main__":
-    np.random.seed(0)
     main()

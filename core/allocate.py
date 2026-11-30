@@ -5,8 +5,8 @@
 2. Pop the top farmer. Turn their need into products with the substitute
    finder (knapsack DP). Charge the subsidy. Take the stock.
 3. Repeat until the heap is empty.
-4. Optional fairness floor (--min-share 0.5): round 1 gives everyone up to
-   50% of their need, round 2 tops up in priority order.
+4. Fairness floor (--min-share, default 0.25): round 1 gives everyone up to
+   25% of their need, round 2 tops up in priority order.
 5. Anyone who got less than their need goes on the waitlist (another max-heap).
 
 This is a greedy method: always serve the highest priority next.
@@ -38,7 +38,7 @@ def add_note(alloc, reason):
 
 def serve(farmer, target, state, products, alloc):
     """Give `farmer` up to `target` kg of each nutrient from what's left."""
-    if target["N"] <= 0.01 and target["P"] <= 0.01 and target["K"] <= 0.01:
+    if max(target.values()) <= 0.01:
         return
 
     use, delivered, cost = plan(target, state.stock, products)
@@ -46,10 +46,7 @@ def serve(farmer, target, state, products, alloc):
     # can the subsidy budget pay for it? if not, shrink the plan
     subsidy = farmer.subsidy_share * cost
     if subsidy > state.budget + 1e-6:
-        factor = 0.0
-        if subsidy > 0:
-            factor = state.budget / subsidy
-        use, delivered, cost = scale_down(use, products, factor)
+        use, delivered, cost = scale_down(use, products, state.budget / subsidy)
         subsidy = farmer.subsidy_share * cost
         add_note(alloc, "subsidy budget")
 
@@ -85,20 +82,11 @@ def remaining_need(farmer, alloc, share=1.0):
 def allocate(farmers, stock, budget, products, crops, min_share=0.0, substitutes=True):
     if not substitutes:
         # used in the comparison: same heap, but only urea / DAP / MOP allowed
-        only_basic = {}
-        for name in BASIC_PRODUCTS:
-            only_basic[name] = products[name]
-        products = only_basic
+        products = {name: products[name] for name in BASIC_PRODUCTS}
 
     state = State(stock, budget)
-    allocations = {}
-    for f in farmers:
-        allocations[f.farmer_id] = Allocation(f.farmer_id)
-
-    if 0 < min_share < 1:
-        rounds = [min_share, 1.0]
-    else:
-        rounds = [1.0]
+    allocations = {f.farmer_id: Allocation(f.farmer_id) for f in farmers}
+    rounds = [min_share, 1.0] if 0 < min_share < 1 else [1.0]
 
     for share in rounds:
         heap = MaxHeap()

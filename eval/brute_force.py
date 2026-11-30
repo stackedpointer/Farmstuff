@@ -39,20 +39,13 @@ def check(farmers, products, crops, n=6, trials=3, stock_share=0.4, seed=1):
         group = rng.sample(farmers, n)
 
         # give the group only 40% of what they need, so there is real scarcity
-        need_p = 0.0
-        need_n = 0.0
-        need_k = 0.0
+        need = {"N": 0.0, "P": 0.0, "K": 0.0}
         for f in group:
-            need_p += f.need["P"]
-            need_n += f.need["N"]
-            need_k += f.need["K"]
-        stock = {
-            "DAP": need_p * stock_share / 0.46 * 0.6,
-            "SSP": need_p * stock_share / 0.16 * 0.4,
-            "urea": need_n * stock_share / 0.46,
-            "MOP": need_k * stock_share / 0.60 + 5,
-        }
-        budget = 1e9
+            for nutrient in need:
+                need[nutrient] += f.need[nutrient] * stock_share
+        stock = {"DAP": need["P"] * 0.6 / 0.46, "SSP": need["P"] * 0.4 / 0.16,
+                 "urea": need["N"] / 0.46, "MOP": need["K"] / 0.60 + 5}
+        budget = 1e9                       # no budget limit: we only test the order
 
         # the order the heap would choose = highest priority first
         heap_order = sorted(group, key=lambda f: (-f.priority, f.arrival))
@@ -60,9 +53,7 @@ def check(farmers, products, crops, n=6, trials=3, stock_share=0.4, seed=1):
 
         best = 0.0
         for order in itertools.permutations(group):
-            score = run_order(order, stock, budget, products, crops)
-            if score > best:
-                best = score
+            best = max(best, run_order(order, stock, budget, products, crops))
 
         results.append((heap_score, best, heap_score / best if best else 1.0))
     return results

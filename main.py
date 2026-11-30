@@ -83,14 +83,20 @@ def cmd_recommend(args):
     report.print_recommendations(farmers)
 
 
-def cmd_allocate(args):
-    farmers, stock, budget, products, crops = setup_season(args.farmers, args.stock)
-    allocations, state, wl = allocate(farmers, stock, budget, products, crops,
-                                      min_share=args.min_share)
-    report.print_allocations(farmers, allocations, wl, state, stock, budget)
+def show_and_save(farmers, allocations, wl, state, start_stock, start_budget, per_farmer=False):
+    """Print the allocation, then save it (CSV + state for restock)."""
+    report.print_allocations(farmers, allocations, wl, state, start_stock, start_budget)
+    if per_farmer:
+        report.print_farmer_summary(farmers, allocations)
     report.write_allocations_csv(ROOT / "output" / "allocations.csv", farmers, allocations, wl)
     waitlist.save(STATE, farmers, allocations, state)
     print("Saved output/allocations.csv and output/state.json")
+
+
+def cmd_allocate(args):
+    farmers, stock, budget, products, crops = setup_season(args.farmers, args.stock)
+    allocations, state, wl = allocate(farmers, stock, budget, products, crops, args.min_share)
+    show_and_save(farmers, allocations, wl, state, stock, budget)
 
 
 def cmd_restock(args):
@@ -101,16 +107,14 @@ def cmd_restock(args):
     if len(items) % 2 != 0:
         print("Give pairs: PRODUCT KG, e.g. restock DAP 500 SSP 200")
         return
-    added = {}
-    for i in range(0, len(items), 2):
-        added[items[i]] = float(items[i + 1])
-
     crops = loader.load_crops()
     products = loader.load_products()
-    for name in added:
-        if name not in products:
-            print(f"Unknown product '{name}'. Known: {', '.join(products)}")
+    added = {}
+    for i in range(0, len(items), 2):
+        if items[i] not in products:
+            print(f"Unknown product '{items[i]}'. Known: {', '.join(products)}")
             return
+        added[items[i]] = float(items[i + 1])
 
     farmers, allocations, state = waitlist.load(STATE)
     start_stock = dict(state.stock)
@@ -120,9 +124,7 @@ def cmd_restock(args):
 
     served, wl = waitlist.restock(farmers, allocations, state, products, crops, added, args.budget)
     print(f"\nRestocked {added}. Served {len(served)} waitlisted farmers.")
-    report.print_allocations(farmers, allocations, wl, state, start_stock, start_budget)
-    report.write_allocations_csv(ROOT / "output" / "allocations.csv", farmers, allocations, wl)
-    waitlist.save(STATE, farmers, allocations, state)
+    show_and_save(farmers, allocations, wl, state, start_stock, start_budget)
 
 
 def cmd_register(args):
@@ -160,15 +162,10 @@ def cmd_distribute(args):
         print("No farmers registered yet. Run `python main.py register` first.")
         return
     farmers, stock, budget, products, crops = setup_season(REGISTERED, args.stock)
-    count = len({f.farmer_id.split("-")[0] for f in farmers})
-    print(f"\nGOVERNMENT DISTRIBUTION: {count} farmers, {len(farmers)} crop requests, stock from {args.stock.name}")
-    allocations, state, wl = allocate(farmers, stock, budget, products, crops,
-                                      min_share=args.min_share)
-    report.print_allocations(farmers, allocations, wl, state, stock, budget)
-    report.print_farmer_summary(farmers, allocations)
-    report.write_allocations_csv(ROOT / "output" / "allocations.csv", farmers, allocations, wl)
-    waitlist.save(STATE, farmers, allocations, state)
-    print("Saved output/allocations.csv and output/state.json")
+    print(f"\nGOVERNMENT DISTRIBUTION: {register.count_farmers(farmers)} farmers, "
+          f"{len(farmers)} crop requests, stock from {args.stock.name}")
+    allocations, state, wl = allocate(farmers, stock, budget, products, crops, args.min_share)
+    show_and_save(farmers, allocations, wl, state, stock, budget, per_farmer=True)
 
 
 def cmd_compare(args):
@@ -193,35 +190,45 @@ def main():
     parser = argparse.ArgumentParser(description="Crop recommendation & fair fertiliser allocation")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    sub.add_parser("setup").set_defaults(func=cmd_setup)
+    def command(name, func, help_text):
+        p = sub.add_parser(name, help=help_text)
+        p.set_defaults(func=func)
+        return p
 
-    p = sub.add_parser("register", help="farmers enter details and pick crops")
-    p.add_argument("--stock", default=DEFAULT_STOCK, type=pathlib.Path)
-    p.add_argument("--reset", action="store_true", help="start a new season (clear registrations)")
-    p.set_defaults(func=cmd_register)
-    sub.add_parser("farmers", help="list registered farmers").set_defaults(func=cmd_farmers)
-    p = sub.add_parser("distribute", help="government shares the stock")
-    p.add_argument("--stock", default=DEFAULT_STOCK, type=pathlib.Path)
-    p.add_argument("--min-share", type=float, default=0.25)
-    p.set_defaults(func=cmd_distribute)
-    sub.add_parser("train").set_defaults(func=cmd_train)
-
-    for name, func in (("recommend", cmd_recommend), ("allocate", cmd_allocate),
-                       ("compare", cmd_compare), ("check", cmd_check)):
-        p = sub.add_parser(name)
-        p.add_argument("farmers", nargs="?", default=DEFAULT_FARMERS, type=pathlib.Path)
-        p.add_argument("stock", nargs="?", default=DEFAULT_STOCK, type=pathlib.Path)
+    def min_share(p):
         p.add_argument("--min-share", type=float, default=0.25,
                        help="round 1 gives everyone up to this share of their need (0 = off)")
-        p.add_argument("--orders", type=int, default=20, help="random FCFS orders (compare)")
-        p.add_argument("--n", type=int, default=6, help="farmers per brute-force trial (check)")
-        p.add_argument("--trials", type=int, default=3)
-        p.set_defaults(func=func)
 
-    p = sub.add_parser("restock")
+    # farmers and government
+    p = command("register", cmd_register, "farmers enter details and pick crops")
+    p.add_argument("--stock", default=DEFAULT_STOCK, type=pathlib.Path)
+    p.add_argument("--reset", action="store_true", help="start a new season (clear registrations)")
+    command("farmers", cmd_farmers, "list registered farmers")
+    p = command("distribute", cmd_distribute, "government shares the stock")
+    p.add_argument("--stock", default=DEFAULT_STOCK, type=pathlib.Path)
+    min_share(p)
+
+    # data, models and the sample season
+    command("setup", cmd_setup, "download data, make sample data, train models")
+    command("train", cmd_train, "train the 3 ML models")
+    for name, func, help_text in (("recommend", cmd_recommend, "top 3 crops per farmer"),
+                                  ("allocate", cmd_allocate, "share stock among farmers in a CSV"),
+                                  ("compare", cmd_compare, "compare with first-come-first-served"),
+                                  ("check", cmd_check, "brute-force check of the heap order")):
+        p = command(name, func, help_text)
+        p.add_argument("farmers", nargs="?", default=DEFAULT_FARMERS, type=pathlib.Path)
+        p.add_argument("stock", nargs="?", default=DEFAULT_STOCK, type=pathlib.Path)
+        if name in ("allocate", "compare"):
+            min_share(p)
+        if name == "compare":
+            p.add_argument("--orders", type=int, default=20, help="random FCFS orders to average")
+        if name == "check":
+            p.add_argument("--n", type=int, default=6, help="farmers per trial")
+            p.add_argument("--trials", type=int, default=3)
+
+    p = command("restock", cmd_restock, "new stock arrives: serve the waitlist")
     p.add_argument("items", nargs="+", help="PRODUCT KG pairs, e.g. DAP 500 SSP 200")
     p.add_argument("--budget", type=float, default=0.0, help="extra subsidy budget (Rs)")
-    p.set_defaults(func=cmd_restock)
 
     args = parser.parse_args()
     args.func(args)

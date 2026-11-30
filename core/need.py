@@ -11,10 +11,11 @@
    need     = required x (1 - OWN_SHARE)
    OWN_SHARE is the part farmers usually manage on their own (default 20%).
 
-3. Yield response (quadratic-plateau, Liebig's law of the minimum):
+3. Yield response: more fertiliser -> more crop, but each extra kg adds less
+   (a "quadratic-plateau" curve). The scarcest nutrient decides the yield.
        x_n   = (own + applied_n) / required_n      capped at 1
        r_n   = r0 + (1 - r0) * (2x - x^2)
-       R     = min over nutrients the crop needs of r_n
+       R     = smallest r_n over the nutrients the crop needs
    extra income = yield_level x hectares x price x (R_with - R_without)
 """
 
@@ -37,14 +38,10 @@ def soil_rating(nutrient, value):
     return "medium"
 
 
-def soil_values(farmer):
-    return {"N": farmer.soil_n, "P": farmer.soil_p, "K": farmer.soil_k}
-
-
 def required_kg(farmer, crop):
     """kg of each nutrient this farmer's field needs for this crop."""
     ha = farmer.acres / ACRES_PER_HA
-    soil = soil_values(farmer)
+    soil = {"N": farmer.soil_n, "P": farmer.soil_p, "K": farmer.soil_k}
     out = {}
     for n in NUTRIENTS:
         mult = SOIL_MULTIPLIER[soil_rating(n, soil[n])]

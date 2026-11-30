@@ -38,10 +38,7 @@ def print_recommendations(farmers):
     print(f"{'ID':<6}{'Name':<18}{'District':<12}{'Soil':<10}{'Top 3 crops (score)':<56}{'Chosen'}")
     line()
     for f in farmers:
-        top_parts = []
-        for crop, score, _ in f.recommendations:
-            top_parts.append(f"{crop} ({score:.2f})")
-        top = ", ".join(top_parts)
+        top = ", ".join(f"{crop} ({score:.2f})" for crop, score, _ in f.recommendations)
         soil = "test" if f.soil_source == "soil test" else "ML est."
         chosen = f.crop + (" *" if f.crop_source == "farmer's choice" else "")
         print(f"{f.farmer_id:<6}{f.name[:17]:<18}{f.district:<12}{soil:<10}{top:<56}{chosen}")
@@ -137,36 +134,27 @@ def print_comparison(results):
 def print_farmer_summary(farmers, allocations):
     """One line per farmer (adds up all their crops)."""
     totals = {}
-    order = []
     for f in farmers:
         base = f.farmer_id.split("-")[0]
         if base not in totals:
-            totals[base] = {"name": f.name, "crops": [], "kg": 0.0, "need_p": 0.0, "got_p": 0.0,
-                            "need_n": 0.0, "got_n": 0.0, "subsidy": 0.0, "class": f.land_class}
-            order.append(base)
+            totals[base] = {"name": f.name, "class": f.land_class, "crops": [], "kg": 0.0,
+                            "subsidy": 0.0, "need": {"N": 0.0, "P": 0.0, "K": 0.0},
+                            "got": {"N": 0.0, "P": 0.0, "K": 0.0}}
         t = totals[base]
         a = allocations[f.farmer_id]
         t["crops"].append(f"{f.crop} {f.acres:g} ac")
-        for kg in a.products.values():
-            t["kg"] += kg
-        t["need_p"] += f.need["P"]
-        t["got_p"] += a.delivered["P"]
-        t["need_n"] += f.need["N"]
-        t["got_n"] += a.delivered["N"]
+        t["kg"] += sum(a.products.values())
         t["subsidy"] += a.subsidy_rs
+        for n in ("N", "P", "K"):
+            t["need"][n] += f.need[n]
+            t["got"][n] += a.delivered[n]
 
     print("\nPER FARMER")
     line()
     print(f"{'ID':<6}{'Name':<18}{'Class':<10}{'Crops':<42}{'Fertiliser':>12}{'Met':>6}{'Subsidy':>11}")
     line()
-    for base in order:
-        t = totals[base]
-        shares = []
-        if t["need_p"] > 0.01:
-            shares.append(min(1.0, t["got_p"] / t["need_p"]))
-        if t["need_n"] > 0.01:
-            shares.append(min(1.0, t["got_n"] / t["need_n"]))
-        met = min(shares) if shares else 1.0
+    for base, t in totals.items():
+        met = N.fraction_met(t["need"], t["got"])
         print(f"{base:<6}{t['name'][:17]:<18}{t['class']:<10}{', '.join(t['crops'])[:41]:<42}"
               f"{t['kg']:>9,.0f} kg{met:>6.0%}{t['subsidy']:>11,.0f}")
     line()

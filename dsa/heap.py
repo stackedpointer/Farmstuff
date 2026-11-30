@@ -9,7 +9,7 @@ Every item is stored as (key, tie, value). The largest key comes out first.
 Ties are broken by the smaller `tie` number first (e.g. earlier arrival),
 which keeps results repeatable.
 
-Time: push O(log n), pop O(log n), peek O(1), build from a list O(n).
+Time: push O(log n), pop O(log n), build from a list O(n).
 """
 
 
@@ -73,11 +73,6 @@ class MaxHeap:
             data[0] = last
             self._sift_down(0)
         return top
-
-    def peek(self):
-        if not self._data:
-            raise IndexError("peek from empty heap")
-        return self._data[0]
 
     def items(self):
         """All items in no particular order (used to save the waitlist)."""

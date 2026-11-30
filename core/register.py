@@ -68,35 +68,24 @@ def ask_yes_no(prompt):
 def ask_picks(prompt, count):
     """Read one or more numbers like '1' or '1,3' or '1 2 3'."""
     while True:
-        answer = input(prompt).replace(",", " ").split()
-        picks = []
-        ok = len(answer) > 0
-        for part in answer:
-            if not part.isdigit() or not 1 <= int(part) <= count:
-                ok = False
-                break
-            if int(part) not in picks:
-                picks.append(int(part))
-        if ok:
+        parts = input(prompt).replace(",", " ").split()
+        if parts and all(p.isdigit() and 1 <= int(p) <= count for p in parts):
+            picks = []
+            for p in parts:
+                if int(p) not in picks:          # ignore repeats like "1,1"
+                    picks.append(int(p))
             return picks
         print(f"  Please type one or more numbers from 1 to {count}, e.g. 1 or 1,3")
 
 
 # ---------------------------------------------------------------- saving
 def load_registered(path):
-    if not path.exists():
-        return []
-    return loader.load_farmers(path)
+    return loader.load_farmers(path) if path.exists() else []
 
 
-def next_farmer_number(path):
-    if not path.exists():
-        return 1
-    numbers = set()
-    with open(path, newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            numbers.add(row["farmer_id"].split("-")[0])
-    return len(numbers) + 1
+def count_farmers(plots):
+    """Plots F001-1 and F001-2 belong to the same farmer F001."""
+    return len({f.farmer_id.split("-")[0] for f in plots})
 
 
 def save_rows(path, rows):
@@ -125,18 +114,17 @@ def read_profile(number, districts, default_season):
         print("Season:")
         season = ask_choice("Choose season number: ", ["kharif", "rabi"])
 
-    soil = {"N": None, "P": None, "K": None, "ph": None}
+    n = p = k = ph = None
     if ask_yes_no("Do you have a Soil Health Card? (y/n): "):
-        soil["N"] = ask_number("  Soil N: ", 0, 300)
-        soil["P"] = ask_number("  Soil P: ", 0, 300)
-        soil["K"] = ask_number("  Soil K: ", 0, 300)
-        soil["ph"] = ask_number("  Soil pH: ", 3, 11)
+        n = ask_number("  Soil N: ", 0, 300)
+        p = ask_number("  Soil P: ", 0, 300)
+        k = ask_number("  Soil K: ", 0, 300)
+        ph = ask_number("  Soil pH: ", 3, 11)
 
     d = districts[district]
     return Farmer(farmer_id=f"F{number:03d}", name=name, district=district, village=village,
                   lat=d["lat"], lon=d["lon"], acres=acres, season=season,
-                  soil_n=soil["N"], soil_p=soil["P"], soil_k=soil["K"], ph=soil["ph"],
-                  total_acres=acres)
+                  soil_n=n, soil_p=p, soil_k=k, ph=ph, total_acres=acres)
 
 
 def fertiliser_text(farmer, crop):
@@ -186,8 +174,7 @@ def split_land(total, chosen):
 def register_one(path, stock, products, crops, districts, rules, predictor):
     existing = load_registered(path)
     season = existing[0].season if existing else None
-    number = next_farmer_number(path)
-    farmer = read_profile(number, districts, season)
+    farmer = read_profile(count_farmers(existing) + 1, districts, season)
 
     # recommend using everyone registered so far (for fertiliser availability)
     prepare(existing + [farmer], stock, products, crops, districts, rules, predictor)
@@ -197,27 +184,23 @@ def register_one(path, stock, products, crops, districts, rules, predictor):
     chosen = [farmer.recommendations[p - 1][0] for p in picks]
     plots = split_land(farmer.acres, chosen)
 
+    # save only real soil-test values; estimates are worked out again later
+    tested = farmer.soil_source == "soil test"
+    soil = [farmer.soil_n, farmer.soil_p, farmer.soil_k, farmer.ph] if tested else ["", "", "", ""]
     rows = []
+    saved = []
     for i, (crop, acres) in enumerate(zip(chosen, plots)):
         rows.append({
             "farmer_id": f"{farmer.farmer_id}-{i + 1}", "name": farmer.name,
             "district": farmer.district, "village": farmer.village,
             "lat": farmer.lat, "lon": farmer.lon, "acres": acres, "season": farmer.season,
-            "soil_n": _blank(farmer, "soil_n"), "soil_p": _blank(farmer, "soil_p"),
-            "soil_k": _blank(farmer, "soil_k"), "ph": _blank(farmer, "ph"),
+            "soil_n": soil[0], "soil_p": soil[1], "soil_k": soil[2], "ph": soil[3],
             "preferred_crop": crop, "total_acres": farmer.acres,
         })
+        saved.append(f"{crop} on {acres:g} acres")
     save_rows(path, rows)
-
-    print(f"\nSaved {farmer.name}: " + ", ".join(f"{c} on {a:g} acres" for c, a in zip(chosen, plots)))
+    print(f"\nSaved {farmer.name}: " + ", ".join(saved))
     return rows
-
-
-def _blank(farmer, field):
-    """Keep only real soil-test values; estimates are recalculated later."""
-    if farmer.soil_source != "soil test":
-        return ""
-    return getattr(farmer, field)
 
 
 def register_loop(path, stock, products, crops, districts, rules, predictor):
@@ -225,6 +208,6 @@ def register_loop(path, stock, products, crops, districts, rules, predictor):
         register_one(path, stock, products, crops, districts, rules, predictor)
         if not ask_yes_no("\nRegister another farmer? (y/n): "):
             break
-    count = next_farmer_number(path) - 1
+    count = count_farmers(load_registered(path))
     print(f"\n{count} farmers registered so far. When everyone is done, the government runs:")
     print("   python main.py distribute")

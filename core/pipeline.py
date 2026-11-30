@@ -26,29 +26,19 @@ def land_class(farmer, rules):
 
 
 def fill_soil(farmer, predictor):
-    if farmer.soil_n is not None and farmer.soil_p is not None \
-            and farmer.soil_k is not None and farmer.ph is not None:
+    """Use the soil test if there is one, otherwise the ML estimate."""
+    if None not in (farmer.soil_n, farmer.soil_p, farmer.soil_k, farmer.ph):
         farmer.soil_source = "soil test"
         return
     est = predictor.estimate_soil(farmer.lat, farmer.lon)
-    if farmer.soil_n is None:
-        farmer.soil_n = est["N"]
-    if farmer.soil_p is None:
-        farmer.soil_p = est["P"]
-    if farmer.soil_k is None:
-        farmer.soil_k = est["K"]
-    if farmer.ph is None:
-        farmer.ph = est["ph"]
+    farmer.soil_n, farmer.soil_p, farmer.soil_k, farmer.ph = est["N"], est["P"], est["K"], est["ph"]
     farmer.soil_source = "estimated (ML)"
 
 
 def crops_by_season(crops):
     result = {}
     for name in crops:
-        season = crops[name].season
-        if season not in result:
-            result[season] = []
-        result[season].append(name)
+        result.setdefault(crops[name].season, []).append(name)
     return result
 
 
@@ -100,22 +90,16 @@ def prepare(farmers, stock, products, crops, districts, rules, predictor):
         f.yield_level_q_ha = levels[f.farmer_id][f.crop]
         f.required = N.required_kg(f, crop)
         f.need = N.need_kg(f.required)
-        f.full_gain_rs = N.extra_income(f, crop, f.need)
-        f.full_cost_rs = N.standard_package_cost(f.need, products)
         # priority = extra income per rupee of fertiliser, times the small-farmer weight
-        f.priority = f.priority_weight * f.full_gain_rs / max(f.full_cost_rs, 1.0)
+        gain = N.extra_income(f, crop, f.need)
+        cost = N.standard_package_cost(f.need, products)
+        f.priority = f.priority_weight * gain / max(cost, 1.0)
 
     return scarce
 
 
 def likely_crop(farmer, candidates, fit, value):
-    """The farmer's choice if valid, otherwise the best mix of fit and value."""
+    """The farmer's choice if valid, otherwise the crop with the best fit x value."""
     if farmer.preferred_crop in candidates:
         return farmer.preferred_crop
-    max_value = max(value.values())
-    best, best_score = None, -1.0
-    for c in candidates:
-        score = 0.6 * fit[c] + 0.4 * value[c] / max_value
-        if score > best_score:
-            best, best_score = c, score
-    return best
+    return max(candidates, key=lambda c: fit[c] * value[c])
