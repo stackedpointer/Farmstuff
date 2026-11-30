@@ -68,7 +68,7 @@ def prepare(farmers, stock, products, crops, districts, rules, predictor):
         levels[f.farmer_id] = {}
         values[f.farmer_id] = {}
         for c in candidates:
-            level = predictor.yield_level(f.district, c, f.season, clim["season_rain_mm"])
+            level = predictor.yield_level(f.district, c)      # assume a normal monsoon
             levels[f.farmer_id][c] = level
             values[f.farmer_id][c] = level * crops[c].price_rs_per_q
 

@@ -2,7 +2,7 @@
 
     crop_fit(features, candidates)   -> {crop: probability}
     estimate_soil(lat, lon)          -> {"N", "P", "K", "ph"}
-    yield_level(district, crop, season, rainfall_mm) -> q/ha
+    yield_level(district, crop, rain_ratio)        -> q/ha
 
 If a model hasn't been trained yet, a simple fallback is used so the program
 still runs (and `predictor.using_fallback` says which ones).
@@ -15,7 +15,6 @@ import joblib
 import pandas as pd
 
 SAVED = pathlib.Path(__file__).resolve().parent / "saved"
-CURRENT_YEAR = 2026
 CROP_FEATURES = ["N", "P", "K", "temperature", "humidity", "ph", "rainfall"]
 
 
@@ -56,19 +55,28 @@ class Predictor:
         return {"N": float(n), "P": float(p), "K": float(k), "ph": float(ph)}
 
     # ---- ML 3 -------------------------------------------------------
-    def yield_level(self, district, crop, season, rainfall_mm):
+    def yield_level(self, district, crop, rain_ratio=1.0):
+        """Expected yield (q/ha) this season.
+
+        recent level (last 3 years in the data) x ML adjustment for the monsoon.
+        rain_ratio = expected monsoon rain / normal (1.0 = a normal year).
+        """
         typical = self.crops[crop].typical_yield_q_ha
         if self._yield is None:
             return typical
         bundle = self._yield
-        cats = bundle["categories"]
-        if district not in cats["district"] or crop not in cats["crop"]:
-            return typical
-        row = {
-            "district": pd.Categorical([district], categories=cats["district"]),
-            "crop": pd.Categorical([crop], categories=cats["crop"]),
-            "year": [CURRENT_YEAR],
-        }
-        if bundle["has_rain"]:
-            row["rainfall_mm"] = [rainfall_mm]
-        return float(bundle["model"].predict(pd.DataFrame(row))[0])
+        recent = bundle["recent_now"].get(district + "|" + crop)
+        if recent is None:
+            # no history for this district: use the crop's average over all districts
+            values = []
+            for key in bundle["recent_now"]:
+                if key.endswith("|" + crop):
+                    values.append(bundle["recent_now"][key])
+            if not values:
+                return typical          # crop not in the data at all (e.g. kidney beans)
+            recent = sum(values) / len(values)
+        if crop not in bundle["crop_names"]:
+            return recent
+        X = pd.DataFrame({"crop": pd.Categorical([crop], categories=bundle["crop_names"]),
+                          "recent": [recent], "rain_ratio": [rain_ratio]})
+        return float(recent * bundle["model"].predict(X)[0])

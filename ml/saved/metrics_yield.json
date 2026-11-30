@@ -1,9 +1,11 @@
 {
-  "data": "SYNTHETIC",
-  "rows": 2400,
-  "test_years": "2019-2023",
-  "mae_q_ha": 1.221,
-  "baseline_mae_q_ha": 2.554,
-  "mae_pct": 6.58,
-  "baseline_mae_pct": 13.77
+  "data": "real (crop_production.csv + IMD rainfall, Haryana)",
+  "rows": 1050,
+  "train_years": "1998-2007",
+  "test_years": "2008-2012",
+  "mae_q_ha": 3.045,
+  "baseline_mae_q_ha": 3.258,
+  "mae_pct": 15.27,
+  "baseline_mae_pct": 16.34,
+  "baseline": "average of the previous 3 years"
 }

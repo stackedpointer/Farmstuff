@@ -23,7 +23,7 @@ class NoML:
     def estimate_soil(self, lat, lon):
         return {"N": 45.0, "P": 48.0, "K": 35.0, "ph": 7.8}
 
-    def yield_level(self, district, crop, season, rain):
+    def yield_level(self, district, crop, rain_ratio=1.0):
         return 20.0
 
 

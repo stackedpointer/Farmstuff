@@ -22,7 +22,7 @@ This system links the two and adds substitutes and explanations.
 
 ```bash
 pip install -r requirements.txt
-python main.py setup          # download data, make practice data, train the 3 ML models (~10 s)
+python main.py setup          # download real data (~15 MB), make practice data, train the 3 ML models
 
 python main.py recommend      # top 3 crops per farmer
 python main.py allocate       # share stock + subsidy, save output/allocations.csv
@@ -39,13 +39,14 @@ Use your own files with `python main.py allocate my_farmers.csv my_stock.csv`
 
 | Measure | FCFS (today) | Priority, no substitutes | **Full system** |
 |---|---|---|---|
-| Extra income created | ₹8.75 lakh | ₹13.1 lakh | **₹17.3 lakh** |
-| Farmers fully served | 19 | 18 | **41** |
+| Extra income created | ₹8.3 lakh | ₹12.1 lakh | **₹17.1 lakh** |
+| Farmers fully served | 19 | 18 | **34** |
 | Farmers with nothing | 37 | 0 | **0** |
-| Avg need met: small + marginal | 37% | 56% | **90%** |
-| Wasted nutrients (kg above need) | 395 | 134 | 241 |
+| Avg need met: small + marginal | 37% | 57% | **76%** |
+| Wasted nutrients (kg above need) | 395 | 131 | 182 |
 
-Brute-force check: on groups of 6 farmers, the heap's order reaches **85–100%** of the best possible order.
+Brute-force check: on groups of 6 farmers, the heap's order reaches **73–100%** of the best possible order.
+Greedy is good but not perfect, because of diminishing returns (see notebook 04).
 
 ---
 
@@ -71,7 +72,7 @@ farmers.csv + stock.csv
 |---|---|---|---|
 | Crop fit (Random Forest) | `ml/train_crop_model.py` | `crop_recommendation.csv` (**real**, public) | 99.5% accuracy, but the data is very clean, so don't over-trust it (notebook 01) |
 | Soil estimate (k-nearest neighbours) | `ml/train_soil_model.py` | `soil_samples_SYNTHETIC.csv` | about equal to the district average on this practice data (notebook 02) |
-| Yield level (XGBoost) | `ml/train_yield_model.py` | `yield_history_SYNTHETIC.csv` (uses real `crop_production.csv` if you add it) | 6.6% error vs 13.8% for the district-average baseline (notebook 03) |
+| Yield level (XGBoost) | `ml/train_yield_model.py` | `crop_production.csv` (**real**, Haryana 1997–2012) + IMD monsoon rainfall (**real**) | 15.3% error vs 16.3% for the 3-year-average baseline on 2008–12. A small gain; see notebook 03 for the full story |
 
 ### Where DSA is used
 
@@ -98,9 +99,18 @@ farmers.csv + stock.csv
 | **`check` (brute force)** | **~9 s** | **n! orders** | 6 farmers = 720 orders; 8 = 40,320 (minutes); 10 = 3.6 million (hours). Only for testing |
 | Running all 4 notebooks | ~20 s | — | — |
 
+## Data sources (all downloaded by `python data/download.py`)
+
+| File | What | Source |
+|---|---|---|
+| `crop_recommendation.csv` | soil + climate → crop (2,200 rows) | Kaggle *Crop Recommendation Dataset*, GitHub mirror |
+| `crop_production.csv` | district crop area and production, India 1997–2015 (246,091 rows) | data.gov.in via Kaggle *Crop Production in India*, GitHub mirror (not committed: 15 MB) |
+| `rainfall_haryana_monsoon.csv` | IMD June–September rain, Haryana subdivision, 1901–2021 | Kaggle *rainfall-india*, via the CRAN package IndiAPIs (needs `pyreadr` to convert) |
+
 ## Honest limits
 
-- **Practice data:** soil samples and yield history are **synthetic** (files end in `_SYNTHETIC`), because Soil Health Card and district yield data couldn't be downloaded automatically. Same columns as the real data, so they can be swapped in later.
+- **Soil data is practice data:** soil samples are **synthetic** (`soil_samples_SYNTHETIC.csv`), because Soil Health Card data couldn't be downloaded automatically. Same columns as the real data, so it can be swapped in later. (`yield_history_SYNTHETIC.csv` is only a fallback if the real yield files are missing.)
+- **Yield data stops in 2012** for Haryana, so "recent yield" means 2010–2012 levels. Rainfall is one number per year for the whole state, so the ML gain from it is small.
 - **Sample farmers are made up:** real farmer records aren't public. Doses, prices (≈ MSP 2025-26) and nutrient contents follow real figures.
 - **Crop dataset:** it has no wheat or mustard and doesn't match Haryana's climate well (e.g. cotton is rarely recommended), and its units are unclear. Notebook 01 shows this.
 - **Response curve is assumed:** fertiliser response uses a standard quadratic-plateau curve, not field trials.
@@ -111,7 +121,7 @@ farmers.csv + stock.csv
 ```
 main.py              terminal commands
 data/
-  download.py        gets the real crop dataset
+  download.py        downloads the 3 real datasets
   generate_synthetic.py   practice soil + yield data
   tables/            crops, products, districts, subsidy rules
   sample/            sample farmers + stock (generate.py makes them)
