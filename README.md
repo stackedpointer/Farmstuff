@@ -23,7 +23,45 @@ This system links the two and adds substitutes and explanations.
 ```bash
 pip install -r requirements.txt
 python main.py setup          # download real data (~15 MB), make practice data, train the 3 ML models
+```
 
+### Main flow: farmers register, then the government distributes
+
+```bash
+python main.py register --reset   # start a season; each farmer types their profile,
+                                  # sees the top 3 crops and picks one or more
+python main.py farmers            # who has registered so far
+python main.py distribute --stock my_stock.csv   # government shares the stock among them
+python main.py restock DAP 500    # new stock arrives -> serve the waitlist
+```
+
+What a farmer sees:
+
+```
+========== Farmer 2: profile ==========
+Name: Sunita Devi
+District: (numbered list) ... 9
+Village: Dabwali
+Total land (acres): 6
+Do you have a Soil Health Card? (y/n): y   -> N, P, K, pH
+
+Top crops for 6 acres in Sirsa, kharif:
+   1. pigeonpeas   score 0.25   good soil/climate fit; its fertiliser is in good supply
+      fertiliser for all your land: DAP 211 kg, urea 23 kg
+   2. mothbeans    score 0.12   fair soil/climate fit; its fertiliser is in good supply
+   3. rice         score 0.12   fair soil/climate fit; its fertiliser is in good supply
+
+Choose crop number(s), e.g. 1 or 1,3: 1,2
+Acres of pigeonpeas (up to 5.9): 4        -> mothbeans gets the other 2
+```
+
+Each chosen crop is saved as its own request (`F002-1`, `F002-2`) in
+`output/registered_farmers.csv`; the small-farmer class uses the farmer's whole farm.
+`distribute` prints the allocation, a per-farmer summary, and saves `output/allocations.csv`.
+
+### Other commands (sample season of 60 farmers)
+
+```bash
 python main.py recommend      # top 3 crops per farmer
 python main.py allocate       # share stock + subsidy, save output/allocations.csv
 python main.py restock DAP 1000            # new stock arrives -> serve the waitlist
@@ -128,7 +166,7 @@ data/
   raw/               datasets
 ml/                  3 training scripts + predict.py (one place to ask ML) + saved/
 dsa/                 heap, queue, merge sort, knapsack: all hand-written
-core/                loader, need, recommend, pipeline, substitute, allocate, waitlist, explain, report
+core/                loader, register, need, recommend, pipeline, substitute, allocate, waitlist, explain, report
 eval/                fcfs, compare, brute_force
 notebooks/           01–04 EDA and results
 tests/               DSA checked against brute force; allocation rules

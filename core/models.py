@@ -40,6 +40,9 @@ class Farmer:
     ph: Optional[float] = None
     preferred_crop: Optional[str] = None
     arrival: int = 0
+    # a farmer who grows two crops is stored as two plots (F001-1, F001-2);
+    # total_acres is their whole farm, used for the land class
+    total_acres: Optional[float] = None
 
     # ---- filled in by the pipeline ----
     land_class: str = ""

@@ -57,14 +57,14 @@ def print_allocations(farmers, allocations, waitlist, state, start_stock, start_
 
     print("\nALLOCATION (in priority order)")
     line()
-    print(f"{'#':<4}{'ID':<6}{'Name':<18}{'Class':<10}{'Acres':>6}  {'Crop':<12}"
-          f"{'Products (kg)':<38}{'Met':>5}{'Subsidy':>10}")
+    print(f"{'#':<4}{'ID':<8}{'Name':<15}{'Class':<10}{'Acres':>6}  {'Crop':<12}"
+          f"{'Products (kg)':<46}{'Met':>5}{'Subsidy':>10}")
     line()
     for f in ordered:
         a = allocations[f.farmer_id]
         met = N.fraction_met(f.need, a.delivered)
-        print(f"{ranks[f.farmer_id]:<4}{f.farmer_id:<6}{f.name[:17]:<18}{f.land_class:<10}"
-              f"{f.acres:>6.1f}  {f.crop:<12}{products_text(a.products):<38}"
+        print(f"{ranks[f.farmer_id]:<4}{f.farmer_id:<8}{f.name[:14]:<15}{f.land_class:<10}"
+              f"{f.acres:>6.1f}  {f.crop:<12}{products_text(a.products):<46}"
               f"{met:>5.0%}{a.subsidy_rs:>10,.0f}")
         print(f"{'':<10}-> {explain(f, a, ranks[f.farmer_id], positions.get(f.farmer_id))}")
     line()
@@ -132,3 +132,41 @@ def print_comparison(results):
             text += f"{fmt.format(results[n][key]):>28}"
         print(text)
     line(128)
+
+
+def print_farmer_summary(farmers, allocations):
+    """One line per farmer (adds up all their crops)."""
+    totals = {}
+    order = []
+    for f in farmers:
+        base = f.farmer_id.split("-")[0]
+        if base not in totals:
+            totals[base] = {"name": f.name, "crops": [], "kg": 0.0, "need_p": 0.0, "got_p": 0.0,
+                            "need_n": 0.0, "got_n": 0.0, "subsidy": 0.0, "class": f.land_class}
+            order.append(base)
+        t = totals[base]
+        a = allocations[f.farmer_id]
+        t["crops"].append(f"{f.crop} {f.acres:g} ac")
+        for kg in a.products.values():
+            t["kg"] += kg
+        t["need_p"] += f.need["P"]
+        t["got_p"] += a.delivered["P"]
+        t["need_n"] += f.need["N"]
+        t["got_n"] += a.delivered["N"]
+        t["subsidy"] += a.subsidy_rs
+
+    print("\nPER FARMER")
+    line()
+    print(f"{'ID':<6}{'Name':<18}{'Class':<10}{'Crops':<42}{'Fertiliser':>12}{'Met':>6}{'Subsidy':>11}")
+    line()
+    for base in order:
+        t = totals[base]
+        shares = []
+        if t["need_p"] > 0.01:
+            shares.append(min(1.0, t["got_p"] / t["need_p"]))
+        if t["need_n"] > 0.01:
+            shares.append(min(1.0, t["got_n"] / t["need_n"]))
+        met = min(shares) if shares else 1.0
+        print(f"{base:<6}{t['name'][:17]:<18}{t['class']:<10}{', '.join(t['crops'])[:41]:<42}"
+              f"{t['kg']:>9,.0f} kg{met:>6.0%}{t['subsidy']:>11,.0f}")
+    line()

@@ -14,9 +14,12 @@ from core.recommend import climate, recommend, scarcity
 
 
 def land_class(farmer, rules):
-    """rules are sorted by max_acres: (name, max_acres, subsidy_share, weight)."""
+    """rules are sorted by max_acres: (name, max_acres, subsidy_share, weight).
+    Uses the whole farm (total_acres), so splitting land between crops
+    doesn't change a farmer's class."""
+    farm = farmer.total_acres if farmer.total_acres else farmer.acres
     for name, max_acres, subsidy_share, weight in rules:
-        if farmer.acres <= max_acres:
+        if farm <= max_acres:
             return name, subsidy_share, weight
     name, _, subsidy_share, weight = rules[-1]
     return name, subsidy_share, weight

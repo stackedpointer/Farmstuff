@@ -2,6 +2,14 @@
 
 Commands
 --------
+  Farmers and government (the main flow):
+  python main.py register  [--stock STOCK] [--reset]
+                                            each farmer enters their profile, sees the top
+                                            crops and picks one or more
+  python main.py farmers                    list everyone registered so far
+  python main.py distribute [--stock STOCK] government shares the stock among them
+
+  Other commands:
   python main.py setup                      download data, make synthetic + sample data, train ML
   python main.py train                      (re)train the 3 ML models
   python main.py recommend FARMERS STOCK    top 3 crops for each farmer
@@ -24,7 +32,7 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from core import loader, report, waitlist                       # noqa: E402
+from core import loader, register, report, waitlist             # noqa: E402
 from core.allocate import allocate                               # noqa: E402
 from core.pipeline import prepare                                # noqa: E402
 from eval.brute_force import check                               # noqa: E402
@@ -32,6 +40,7 @@ from eval.compare import compare                                 # noqa: E402
 from ml.predict import Predictor                                 # noqa: E402
 
 STATE = ROOT / "output" / "state.json"
+REGISTERED = ROOT / "output" / "registered_farmers.csv"
 DEFAULT_FARMERS = ROOT / "data" / "sample" / "farmers.csv"
 DEFAULT_STOCK = ROOT / "data" / "sample" / "stock.csv"
 
@@ -116,6 +125,52 @@ def cmd_restock(args):
     waitlist.save(STATE, farmers, allocations, state)
 
 
+def cmd_register(args):
+    if args.reset and REGISTERED.exists():
+        REGISTERED.unlink()
+        print("Started a new season: previous registrations cleared.")
+    crops = loader.load_crops()
+    products = loader.load_products()
+    predictor = Predictor(crops)
+    stock, _ = loader.load_stock(args.stock)
+    try:
+        register.register_loop(REGISTERED, stock, products, crops, loader.load_districts(),
+                               loader.load_subsidy_rules(), predictor)
+    except (KeyboardInterrupt, EOFError):
+        print("\nStopped. Farmers saved so far are kept.")
+
+
+def cmd_farmers(args):
+    if not REGISTERED.exists():
+        print("No farmers registered yet. Run `python main.py register`.")
+        return
+    farmers = loader.load_farmers(REGISTERED)
+    print(f"\nREGISTERED FARMERS ({REGISTERED.relative_to(ROOT)})")
+    report.line(90)
+    print(f"{'ID':<9}{'Name':<18}{'District':<13}{'Village':<14}{'Crop':<12}{'Acres':>6}{'Farm':>7}")
+    report.line(90)
+    for f in farmers:
+        print(f"{f.farmer_id:<9}{f.name[:17]:<18}{f.district:<13}{f.village[:13]:<14}"
+              f"{f.preferred_crop:<12}{f.acres:>6g}{f.total_acres or f.acres:>7g}")
+    report.line(90)
+
+
+def cmd_distribute(args):
+    if not REGISTERED.exists():
+        print("No farmers registered yet. Run `python main.py register` first.")
+        return
+    farmers, stock, budget, products, crops = setup_season(REGISTERED, args.stock)
+    count = len({f.farmer_id.split("-")[0] for f in farmers})
+    print(f"\nGOVERNMENT DISTRIBUTION: {count} farmers, {len(farmers)} crop requests, stock from {args.stock.name}")
+    allocations, state, wl = allocate(farmers, stock, budget, products, crops,
+                                      min_share=args.min_share)
+    report.print_allocations(farmers, allocations, wl, state, stock, budget)
+    report.print_farmer_summary(farmers, allocations)
+    report.write_allocations_csv(ROOT / "output" / "allocations.csv", farmers, allocations, wl)
+    waitlist.save(STATE, farmers, allocations, state)
+    print("Saved output/allocations.csv and output/state.json")
+
+
 def cmd_compare(args):
     farmers, stock, budget, products, crops = setup_season(args.farmers, args.stock)
     results = compare(farmers, stock, budget, products, crops, orders=args.orders,
@@ -139,6 +194,16 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("setup").set_defaults(func=cmd_setup)
+
+    p = sub.add_parser("register", help="farmers enter details and pick crops")
+    p.add_argument("--stock", default=DEFAULT_STOCK, type=pathlib.Path)
+    p.add_argument("--reset", action="store_true", help="start a new season (clear registrations)")
+    p.set_defaults(func=cmd_register)
+    sub.add_parser("farmers", help="list registered farmers").set_defaults(func=cmd_farmers)
+    p = sub.add_parser("distribute", help="government shares the stock")
+    p.add_argument("--stock", default=DEFAULT_STOCK, type=pathlib.Path)
+    p.add_argument("--min-share", type=float, default=0.25)
+    p.set_defaults(func=cmd_distribute)
     sub.add_parser("train").set_defaults(func=cmd_train)
 
     for name, func in (("recommend", cmd_recommend), ("allocate", cmd_allocate),

@@ -86,6 +86,7 @@ def load_farmers(path):
             ph=_num(r.get("ph")),
             preferred_crop=pref,
             arrival=i,  # row order = order of arrival (used by first-come-first-served)
+            total_acres=_num(r.get("total_acres")),
         ))
     return farmers
 
