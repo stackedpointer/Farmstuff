@@ -11,7 +11,11 @@ from tests.test_allocation import NoML
 
 def type_answers(monkeypatch, answers):
     queue = list(answers)
-    monkeypatch.setattr(builtins, "input", lambda prompt="": queue.pop(0))
+
+    def fake_input(prompt=""):
+        return queue.pop(0)
+
+    monkeypatch.setattr(builtins, "input", fake_input)
 
 
 def test_register_two_crops_then_distribute(tmp_path, monkeypatch):

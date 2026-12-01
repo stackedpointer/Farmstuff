@@ -13,26 +13,25 @@ Time: push O(log n), pop O(log n), build from a list O(n).
 """
 
 
+def comes_first(a, b):
+    """True if item a should come out of the heap before item b."""
+    if a[0] != b[0]:
+        return a[0] > b[0]          # bigger key first
+    return a[1] < b[1]              # tie: smaller tie number first
+
+
 class MaxHeap:
     def __init__(self, items=None):
         # items: optional list of (key, tie, value)
         self._data = list(items) if items else []
         self._heapify()
 
-    # ---- comparison -------------------------------------------------
-    @staticmethod
-    def _higher(a, b):
-        """True if item a should come out before item b."""
-        if a[0] != b[0]:
-            return a[0] > b[0]
-        return a[1] < b[1]
-
     # ---- internal moves ---------------------------------------------
     def _sift_up(self, i):
         data = self._data
         while i > 0:
             parent = (i - 1) // 2
-            if self._higher(data[i], data[parent]):
+            if comes_first(data[i], data[parent]):
                 data[i], data[parent] = data[parent], data[i]
                 i = parent
             else:
@@ -44,9 +43,9 @@ class MaxHeap:
         while True:
             left, right = 2 * i + 1, 2 * i + 2
             best = i
-            if left < n and self._higher(data[left], data[best]):
+            if left < n and comes_first(data[left], data[best]):
                 best = left
-            if right < n and self._higher(data[right], data[best]):
+            if right < n and comes_first(data[right], data[best]):
                 best = right
             if best == i:
                 return
@@ -78,18 +77,18 @@ class MaxHeap:
         """All items in no particular order (used to save the waitlist)."""
         return list(self._data)
 
-    def __len__(self):
+    def size(self):
         return len(self._data)
 
-    def __bool__(self):
-        return bool(self._data)
+    def is_empty(self):
+        return len(self._data) == 0
 
 
 def top_k(scored_items, k):
     """Return the k highest-scoring (score, value) pairs, best first."""
     heap = MaxHeap([(score, i, value) for i, (score, value) in enumerate(scored_items)])
     out = []
-    while heap and len(out) < k:
+    while not heap.is_empty() and len(out) < k:
         score, _, value = heap.pop()
         out.append((score, value))
     return out

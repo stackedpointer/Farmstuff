@@ -19,7 +19,7 @@ def test_heap_pops_in_descending_order():
     for i, k in enumerate(keys):
         heap.push(k, i, f"item{i}")
     popped = []
-    while heap:
+    while not heap.is_empty():
         popped.append(heap.pop()[0])
     assert popped == sorted(keys, reverse=True)
 
@@ -45,7 +45,7 @@ def test_queue_is_first_in_first_out():
     q = Queue([1, 2, 3])
     q.enqueue(4)
     out = []
-    while q:
+    while not q.is_empty():
         out.append(q.dequeue())
     assert out == [1, 2, 3, 4]
 

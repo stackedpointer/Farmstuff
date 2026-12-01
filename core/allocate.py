@@ -92,7 +92,7 @@ def allocate(farmers, stock, budget, products, crops, min_share=0.0, substitutes
         heap = MaxHeap()
         for f in farmers:
             heap.push(f.priority, f.arrival, f)
-        while heap:
+        while not heap.is_empty():
             _, _, f = heap.pop()
             alloc = allocations[f.farmer_id]
             serve(f, remaining_need(f, alloc, share), state, products, alloc)

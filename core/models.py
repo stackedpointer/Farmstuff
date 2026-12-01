@@ -1,71 +1,73 @@
-"""Plain data classes used across the project."""
+"""Plain classes that hold the project's data.
 
-from dataclasses import dataclass, field
-from typing import Optional
+Each class just stores values in __init__; there is no hidden behaviour.
+"""
 
 NUTRIENTS = ("N", "P", "K")
 
 
-@dataclass
 class Crop:
-    name: str
-    season: str
-    dose_kg_ha: dict          # {"N": .., "P": .., "K": ..} recommended per hectare
-    price_rs_per_q: float
-    typical_yield_q_ha: float
-    r0: float                 # relative yield with none of a limiting nutrient
+    def __init__(self, name, season, dose_kg_ha, price_rs_per_q, typical_yield_q_ha, r0):
+        self.name = name
+        self.season = season
+        self.dose_kg_ha = dose_kg_ha                  # {"N": .., "P": .., "K": ..} per hectare
+        self.price_rs_per_q = price_rs_per_q
+        self.typical_yield_q_ha = typical_yield_q_ha
+        self.r0 = r0                                  # share of yield with none of a nutrient
 
 
-@dataclass
 class Product:
-    name: str
-    pct: dict                 # nutrient % by weight, {"N": 18, "P": 46, "K": 0}
-    price_rs_per_kg: float
+    def __init__(self, name, pct, price_rs_per_kg):
+        self.name = name
+        self.pct = pct                                # nutrient % by weight, {"N": 18, "P": 46, "K": 0}
+        self.price_rs_per_kg = price_rs_per_kg
 
 
-@dataclass
 class Farmer:
-    # ---- read from farmers.csv ----
-    farmer_id: str
-    name: str
-    district: str
-    village: str
-    lat: float
-    lon: float
-    acres: float
-    season: str
-    soil_n: Optional[float] = None
-    soil_p: Optional[float] = None
-    soil_k: Optional[float] = None
-    ph: Optional[float] = None
-    preferred_crop: Optional[str] = None
-    arrival: int = 0
-    # a farmer who grows two crops is stored as two plots (F001-1, F001-2);
-    # total_acres is their whole farm, used for the land class
-    total_acres: Optional[float] = None
+    def __init__(self, farmer_id, name, district, village, lat, lon, acres, season,
+                 soil_n=None, soil_p=None, soil_k=None, ph=None,
+                 preferred_crop=None, arrival=0, total_acres=None):
+        # ---- read from the farmers file ----
+        self.farmer_id = farmer_id
+        self.name = name
+        self.district = district
+        self.village = village
+        self.lat = lat
+        self.lon = lon
+        self.acres = acres
+        self.season = season
+        self.soil_n = soil_n                          # None = no soil test
+        self.soil_p = soil_p
+        self.soil_k = soil_k
+        self.ph = ph
+        self.preferred_crop = preferred_crop
+        self.arrival = arrival                        # order of arrival (for first-come-first-served)
+        # a farmer who grows two crops is stored as two plots (F001-1, F001-2);
+        # total_acres is their whole farm, used for the land class
+        self.total_acres = total_acres
 
-    # ---- filled in by the pipeline ----
-    land_class: str = ""
-    priority_weight: float = 1.0
-    subsidy_share: float = 0.0
-    soil_source: str = ""                         # "soil test" or "estimated (ML)"
-    crop: str = ""
-    crop_source: str = ""                         # "farmer's choice" or "recommended"
-    recommendations: list = field(default_factory=list)   # [(crop, score, reason)]
-    yield_level_q_ha: float = 0.0                 # ML-predicted yield at full dose
-    required: dict = field(default_factory=dict)  # kg nutrient the crop needs here
-    need: dict = field(default_factory=dict)      # kg nutrient to be supplied
-    priority: float = 0.0
+        # ---- filled in by the pipeline ----
+        self.land_class = ""
+        self.priority_weight = 1.0
+        self.subsidy_share = 0.0
+        self.soil_source = ""                         # "soil test" or "estimated (ML)"
+        self.crop = ""
+        self.crop_source = ""                         # "farmer's choice" or "recommended"
+        self.recommendations = []                     # [(crop, score, reason)]
+        self.yield_level_q_ha = 0.0                   # ML-predicted yield at full dose
+        self.required = {}                            # kg nutrient the crop needs here
+        self.need = {}                                # kg nutrient to be supplied
+        self.priority = 0.0
 
 
-@dataclass
 class Allocation:
-    farmer_id: str
-    products: dict = field(default_factory=dict)   # product -> kg
-    delivered: dict = field(default_factory=lambda: {"N": 0.0, "P": 0.0, "K": 0.0})
-    cost_rs: float = 0.0
-    subsidy_rs: float = 0.0
-    gain_rs: float = 0.0
-    used_substitute: bool = False
-    limited_by: list = field(default_factory=list)  # e.g. ["DAP stock", "subsidy budget"]
-    served_from_waitlist: bool = False
+    def __init__(self, farmer_id):
+        self.farmer_id = farmer_id
+        self.products = {}                            # product -> kg
+        self.delivered = {"N": 0.0, "P": 0.0, "K": 0.0}
+        self.cost_rs = 0.0
+        self.subsidy_rs = 0.0
+        self.gain_rs = 0.0
+        self.used_substitute = False
+        self.limited_by = []                          # e.g. ["subsidy budget"]
+        self.served_from_waitlist = False

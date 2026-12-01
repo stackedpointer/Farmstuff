@@ -102,4 +102,8 @@ def likely_crop(farmer, candidates, fit, value):
     """The farmer's choice if valid, otherwise the crop with the best fit x value."""
     if farmer.preferred_crop in candidates:
         return farmer.preferred_crop
-    return max(candidates, key=lambda c: fit[c] * value[c])
+    best, best_score = None, -1.0
+    for c in candidates:
+        if fit[c] * value[c] > best_score:
+            best, best_score = c, fit[c] * value[c]
+    return best

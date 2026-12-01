@@ -148,6 +148,10 @@ farmers.csv + stock.csv
 ## Honest limits
 
 - **Soil data is practice data:** soil samples are **synthetic** (`soil_samples_SYNTHETIC.csv`), because Soil Health Card data couldn't be downloaded automatically. Same columns as the real data, so it can be swapped in later.
+  Where to get real soil data (needs a browser; these sites are blocked from the build environment):
+  [Dataful: Haryana Soil Health Card, village level](https://dataful.in/datasets/24068/) (N, P, K in kg/ha with coordinates),
+  [AIKosh: national SHC dataset](https://aikosh.indiaai.gov.in/home/datasets/details/shc_dataset.html),
+  [India Data Portal: Soil Nutrient Analysis](https://ckandev.indiadataportal.com/dataset/soil-health-card).
 - **Yield data stops in 2012** for Haryana, so "recent yield" means 2010–2012 levels. Rainfall is one number per year for the whole state, so the ML gain from it is small.
 - **Sample farmers are made up:** real farmer records aren't public. Doses, prices (≈ MSP 2025-26) and nutrient contents follow real figures.
 - **Crop dataset:** it has no wheat or mustard and doesn't match Haryana's climate well (e.g. cotton is rarely recommended), and its units are unclear. Notebook 01 shows this.

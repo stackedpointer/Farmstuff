@@ -5,7 +5,6 @@ farmer and their allocation, so `restock` can continue where `allocate` stopped.
 """
 
 import json
-from dataclasses import asdict
 
 from core import need as N
 from core.allocate import State, build_waitlist, compute_gains, remaining_need, serve
@@ -14,17 +13,36 @@ from utils.ranking import MaxHeap
 
 
 def save(path, farmers, allocations, state):
+    """vars(obj) gives an object's fields as a dictionary, which JSON can store."""
+    farmer_list = []
+    for f in farmers:
+        farmer_list.append(vars(f))
+    alloc_list = []
+    for fid in allocations:
+        alloc_list.append(vars(allocations[fid]))
     data = {"stock": state.stock, "budget": state.budget,
-            "farmers": [asdict(f) for f in farmers],
-            "allocations": {fid: asdict(a) for fid, a in allocations.items()}}
+            "farmers": farmer_list, "allocations": alloc_list}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1))
 
 
+def copy_fields(obj, saved):
+    """Put every saved field back onto the object."""
+    for key in saved:
+        setattr(obj, key, saved[key])
+    return obj
+
+
 def load(path):
     data = json.loads(path.read_text())
-    farmers = [Farmer(**d) for d in data["farmers"]]
-    allocations = {fid: Allocation(**a) for fid, a in data["allocations"].items()}
+    farmers = []
+    for d in data["farmers"]:
+        f = Farmer(d["farmer_id"], d["name"], d["district"], d["village"],
+                   d["lat"], d["lon"], d["acres"], d["season"])
+        farmers.append(copy_fields(f, d))
+    allocations = {}
+    for d in data["allocations"]:
+        allocations[d["farmer_id"]] = copy_fields(Allocation(d["farmer_id"]), d)
     return farmers, allocations, State(data["stock"], data["budget"])
 
 
@@ -36,7 +54,7 @@ def restock(farmers, allocations, state, products, crops, added_stock, added_bud
 
     waitlist = build_waitlist(farmers, allocations)
     served = []
-    while waitlist:
+    while not waitlist.is_empty():
         _, _, f = waitlist.pop()
         alloc = allocations[f.farmer_id]
         before = N.fraction_met(f.need, alloc.delivered)
@@ -54,7 +72,7 @@ def waitlist_positions(waitlist):
     """farmer_id -> position (1 = next to be served). Pops a copy of the heap."""
     copy = MaxHeap(waitlist.items())
     positions = {}
-    while copy:
+    while not copy.is_empty():
         _, _, f = copy.pop()
         positions[f.farmer_id] = len(positions) + 1
     return positions

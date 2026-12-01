@@ -42,8 +42,8 @@ class Queue:
         self._size -= 1
         return node.value
 
-    def __len__(self):
+    def size(self):
         return self._size
 
-    def __bool__(self):
-        return self._size > 0
+    def is_empty(self):
+        return self._size == 0

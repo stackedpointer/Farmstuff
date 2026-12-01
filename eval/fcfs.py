@@ -33,7 +33,7 @@ def fcfs(farmers, stock, budget, products, crops, order=None):
     queue = Queue(order if order is not None else farmers)   # rows are in arrival order
     allocations = {f.farmer_id: Allocation(f.farmer_id) for f in farmers}
 
-    while queue:
+    while not queue.is_empty():
         f = queue.dequeue()
         alloc = allocations[f.farmer_id]
         request = standard_request(f, crops[f.crop], products)

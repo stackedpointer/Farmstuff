@@ -23,10 +23,18 @@ def products_text(products):
     return ", ".join(parts) if parts else "-"
 
 
+def get_priority(farmer):
+    return farmer.priority
+
+
+def priority_order(farmers):
+    """Farmers from highest to lowest priority (sorted() keeps ties in their order)."""
+    return sorted(farmers, key=get_priority, reverse=True)
+
+
 def priority_ranks(farmers):
-    ordered = sorted(farmers, key=lambda f: f.priority, reverse=True)   # stable sort
     ranks = {}
-    for i, f in enumerate(ordered):
+    for i, f in enumerate(priority_order(farmers)):
         ranks[f.farmer_id] = i + 1
     return ranks
 
@@ -49,7 +57,7 @@ def print_recommendations(farmers):
 def print_allocations(farmers, allocations, waitlist, state, start_stock, start_budget):
     ranks = priority_ranks(farmers)
     positions = waitlist_positions(waitlist)
-    ordered = sorted(farmers, key=lambda f: ranks[f.farmer_id])
+    ordered = priority_order(farmers)
 
     print("\nALLOCATION (in priority order)")
     line()
@@ -72,7 +80,7 @@ def print_allocations(farmers, allocations, waitlist, state, start_stock, start_
             print(f"  {name:<14} used {used:>8,.0f} kg of {start_stock[name]:>8,.0f} kg"
                   f"   (left {state.stock.get(name, 0):,.0f})")
     print(f"  {'subsidy':<14} used Rs {start_budget - state.budget:>10,.0f} of Rs {start_budget:,.0f}")
-    print(f"\nWaitlist: {len(waitlist)} farmers. Run `python main.py restock DAP 500` when stock arrives.")
+    print(f"\nWaitlist: {waitlist.size()} farmers. Run `python main.py restock DAP 500` when stock arrives.")
 
 
 def write_allocations_csv(path, farmers, allocations, waitlist):
@@ -86,7 +94,7 @@ def write_allocations_csv(path, farmers, allocations, waitlist):
                    + [p + "_kg" for p in PRODUCT_ORDER]
                    + ["need_N", "need_P", "need_K", "got_N", "got_P", "got_K", "share_met",
                       "subsidy_rs", "extra_income_rs", "waitlist_position", "explanation"])
-        for f in sorted(farmers, key=lambda x: ranks[x.farmer_id]):
+        for f in priority_order(farmers):
             a = allocations[f.farmer_id]
             row = [ranks[f.farmer_id], f.farmer_id, f.name, f.district, f.village, f.land_class,
                    f.acres, f.crop, f.crop_source, f.soil_source]

@@ -21,6 +21,11 @@ from core import need as N
 from core.models import Allocation
 
 
+def heap_order_key(farmer):
+    """The heap serves the highest priority first; ties go to whoever came first."""
+    return (-farmer.priority, farmer.arrival)
+
+
 def run_order(order, stock, budget, products, crops):
     state = State(stock, budget)
     score = 0.0
@@ -48,7 +53,7 @@ def check(farmers, products, crops, n=6, trials=3, stock_share=0.4, seed=1):
         budget = 1e9                       # no budget limit: we only test the order
 
         # the order the heap would choose = highest priority first
-        heap_order = sorted(group, key=lambda f: (-f.priority, f.arrival))
+        heap_order = sorted(group, key=heap_order_key)
         heap_score = run_order(heap_order, stock, budget, products, crops)
 
         best = 0.0

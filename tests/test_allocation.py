@@ -2,8 +2,6 @@
 
 import pathlib
 
-import pytest
-
 from core import loader
 from core import need as N
 from core.allocate import allocate
@@ -27,8 +25,7 @@ class NoML:
         return 20.0
 
 
-@pytest.fixture
-def season():
+def make_season():
     crops = loader.load_crops()
     products = loader.load_products()
     farmers = loader.load_farmers(ROOT / "data" / "sample" / "farmers.csv")
@@ -38,8 +35,8 @@ def season():
     return farmers, stock, budget, products, crops
 
 
-def test_never_uses_more_than_stock_or_budget(season):
-    farmers, stock, budget, products, crops = season
+def test_never_uses_more_than_stock_or_budget():
+    farmers, stock, budget, products, crops = make_season()
     allocations, state, _ = allocate(farmers, stock, budget, products, crops)
     for name in stock:
         assert state.stock[name] >= -1e-6
@@ -49,8 +46,8 @@ def test_never_uses_more_than_stock_or_budget(season):
         assert given <= stock[name] + 1e-6
 
 
-def test_nobody_gets_much_more_than_needed(season):
-    farmers, stock, budget, products, crops = season
+def test_nobody_gets_much_more_than_needed():
+    farmers, stock, budget, products, crops = make_season()
     allocations, _, _ = allocate(farmers, stock, budget, products, crops)
     for f in farmers:
         a = allocations[f.farmer_id]
@@ -69,15 +66,15 @@ def test_dap_used_before_substitutes():
     assert delivered["P"] >= need["P"] - 1e-9
 
 
-def test_full_system_beats_fcfs_on_sample_data(season):
-    farmers, stock, budget, products, crops = season
+def test_full_system_beats_fcfs_on_sample_data():
+    farmers, stock, budget, products, crops = make_season()
     ours, _, _ = allocate(farmers, stock, budget, products, crops)
     today = fcfs(farmers, stock, budget, products, crops)
     assert sum(a.gain_rs for a in ours.values()) > sum(a.gain_rs for a in today.values())
 
 
-def test_min_share_gives_everyone_something(season):
-    farmers, stock, budget, products, crops = season
+def test_min_share_gives_everyone_something():
+    farmers, stock, budget, products, crops = make_season()
     allocations, _, _ = allocate(farmers, stock, budget, products, crops, min_share=0.3)
     nothing = [f for f in farmers if N.fraction_met(f.need, allocations[f.farmer_id].delivered) < 0.01]
     plain, _, _ = allocate(farmers, stock, budget, products, crops)
