@@ -8,7 +8,7 @@ urea for the rest of nitrogen. They get whatever is left.
 
 from core import need as N
 from core.models import NUTRIENTS, Allocation
-from dsa.queue import Queue
+from utils.queue import Queue
 
 
 def standard_request(farmer, crop, products):

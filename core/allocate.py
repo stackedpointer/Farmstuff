@@ -16,7 +16,7 @@ eval/brute_force.py checks how close it gets to the best possible order.
 from core import need as N
 from core.models import NUTRIENTS, Allocation
 from core.substitute import plan, scale_down
-from dsa.heap import MaxHeap
+from utils.ranking import MaxHeap
 
 SUBSTITUTES = ("SSP", "NPK_12_32_16", "NPK_10_26_26")
 BASIC_PRODUCTS = ("urea", "DAP", "MOP")

@@ -7,9 +7,9 @@ Each one is checked against a simple, obviously-correct version
 import itertools
 import random
 
-from dsa.heap import MaxHeap, top_k
-from dsa.knapsack import min_cost_cover
-from dsa.queue import Queue
+from utils.ranking import MaxHeap, top_k
+from utils.knapsack import min_cost_cover
+from utils.queue import Queue
 
 
 def test_heap_pops_in_descending_order():

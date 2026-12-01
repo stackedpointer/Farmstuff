@@ -10,7 +10,7 @@ from dataclasses import asdict
 from core import need as N
 from core.allocate import State, build_waitlist, compute_gains, remaining_need, serve
 from core.models import Allocation, Farmer
-from dsa.heap import MaxHeap
+from utils.ranking import MaxHeap
 
 
 def save(path, farmers, allocations, state):

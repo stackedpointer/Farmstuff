@@ -15,7 +15,7 @@ The top 3 crops are taken out of a max-heap.
 """
 
 from core.models import NUTRIENTS
-from dsa.heap import top_k
+from utils.ranking import top_k
 
 W_VALUE = 0.6
 W_AVAIL = 0.4

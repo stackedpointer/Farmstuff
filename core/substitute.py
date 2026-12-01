@@ -11,7 +11,7 @@ Products are given in 5 kg bags.
 """
 
 from core.models import NUTRIENTS
-from dsa.knapsack import min_cost_cover
+from utils.knapsack import min_cost_cover
 
 BAG_KG = 5
 P_SCALE = 10      # the DP counts phosphorus in 0.1 kg steps, so all gains are whole numbers
