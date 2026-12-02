@@ -1,0 +1,12 @@
+Choose an option: 2
+
+REGISTERED FARMERS (output/registered_farmers.csv)
+------------------------------------------------------------------------------------------
+ID       Name              District     Village       Crop         Acres   Farm
+------------------------------------------------------------------------------------------
+F001-1   Ramesh Kumar      Karnal       Rampur        rice           1.5    1.5
+F002-1   Sunita Devi       Sirsa        Dabwali       pigeonpeas       4      6
+F002-2   Sunita Devi       Sirsa        Dabwali       mothbeans        2      6
+F003-1   Mahender Malik    Hisar        Barwala       pigeonpeas       9      9
+F004-1   Kavita Saini      Jind         Safidon       pigeonpeas     2.2    2.2
+------------------------------------------------------------------------------------------

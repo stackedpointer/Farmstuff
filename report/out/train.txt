@@ -1,0 +1,4 @@
+[crop]  test accuracy 0.995 | 5-fold CV 0.997 | baseline 0.100
+[soil]  MAE model vs district-average baseline: N 7.266 vs 7.345, P 7.051 vs 7.151, K 5.683 vs 5.74, ph 0.194 vs 0.194
+[yield] data=real (crop_production.csv + IMD rainfall, Haryana) | MAE 3.05 q/ha (15.27%) vs 3-year-average baseline 3.26 q/ha (16.34%)
+training took 9.9 s

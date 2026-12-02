@@ -1,0 +1,46 @@
+
+ALLOCATION (in priority order)
+----------------------------------------------------------------------------------------------------------------------
+#   ID      Name           Class      Acres  Crop        Products (kg)                                   Met   Subsidy
+----------------------------------------------------------------------------------------------------------------------
+1   F046    Usha Hooda     marginal     1.0  rice        DAP 35, urea 75, MOP 25                        100%     1,120
+          -> Full share: marginal farmer, priority #1; soil already rich in phosphorus, so a smaller dose; soil estimated (no soil test).
+2   F042    Rakesh Dahiya  marginal     0.7  maize       DAP 30, urea 50, MOP 20                        100%       893
+          -> Full share: marginal farmer, priority #2; soil estimated (no soil test).
+3   F002    Krishan Kadian marginal     1.1  cotton      DAP 50, urea 100, MOP 30                       100%     1,482
+          -> Full share: marginal farmer, priority #3; soil estimated (no soil test).
+4   F027    Geeta Hooda    marginal     2.0  cotton      DAP 85, urea 180, MOP 50                       100%     2,531
+          -> Full share: marginal farmer, priority #4; soil estimated (no soil test).
+5   F060    Balwan Kumar   marginal     1.2  cotton      DAP 55, urea 110, MOP 30                       100%     1,579
+   ...
+          -> Full share: small farmer, priority #18.
+19  F025    Usha Malik     small        4.1  pigeonpeas  DAP 135, SSP 30, urea 20                       100%     1,422
+          -> Full share: small farmer, priority #19; got SSP instead of DAP (DAP ran out, same phosphorus); soil estimated (no soil test).
+20  F040    Kavita Kumar   small        4.1  pigeonpeas  DAP 40, SSP 300, urea 60                       100%     1,553
+          -> Full share: small farmer, priority #20; got SSP instead of DAP (DAP ran out, same phosphorus); soil estimated (no soil test).
+21  F059    Mahender Rana  other        8.1  pigeonpeas  DAP 55, SSP 460, urea 160                      100%     1,055
+   ...
+          -> Got 25% of need; limited by phosphorus stock (DAP and substitutes); soil estimated (no soil test); waitlist #21.
+56  F009    Naresh Kadian  other        7.7  rice        DAP 85, urea 620, MOP 170                       26%     1,763
+          -> Got 26% of need; limited by phosphorus stock (DAP and substitutes); soil estimated (no soil test); waitlist #22.
+57  F053    Geeta Lather   other        6.7  mungbean    DAP 60, urea 75                                 25%       310
+          -> Got 25% of need; limited by phosphorus stock (DAP and substitutes); phosphorus-poor soil, so a larger dose; waitlist #23.
+58  F028    Balwan Rana    marginal     1.6  mothbeans   DAP 15, urea 10                                 33%       232
+          -> Got 33% of need; limited by phosphorus stock (DAP and substitutes); soil estimated (no soil test); waitlist #24.
+59  F034    Satbir Sangwan small        2.7  mothbeans   DAP 20, urea 15                                 26%       220
+          -> Got 26% of need; limited by phosphorus stock (DAP and substitutes); soil estimated (no soil test); waitlist #25.
+60  F010    Satbir Devi    other        8.4  mothbeans   DAP 60, urea 40                                 25%       279
+          -> Got 25% of need; limited by phosphorus stock (DAP and substitutes); soil estimated (no soil test); waitlist #26.
+----------------------------------------------------------------------------------------------------------------------
+
+STOCK USED
+  DAP            used    3,550 kg of    3,550 kg   (left 0)
+  SSP            used    3,050 kg of    3,050 kg   (left 0)
+  NPK_12_32_16   used    1,000 kg of    1,000 kg   (left 0)
+  NPK_10_26_26   used      750 kg of      750 kg   (left 0)
+  urea           used   10,955 kg of   11,700 kg   (left 745)
+  MOP            used    2,140 kg of    2,350 kg   (left 210)
+  subsidy        used Rs     84,628 of Rs 120,000
+
+Waitlist: 26 farmers. Run `python main.py restock DAP 500` when stock arrives.
+Saved output/allocations.csv and output/state.json

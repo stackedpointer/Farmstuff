@@ -1,0 +1,42 @@
+Choose an option: 4
+Which product arrived?
+   1. urea
+   2. DAP
+   3. SSP
+   4. MOP
+   5. NPK_12_32_16
+   6. NPK_10_26_26
+Choose product number: 2
+How many kg? 300
+Extra subsidy in Rs (Enter = 0): 
+
+Restocked {'DAP': 300.0}. Served 2 waitlisted farmers.
+
+ALLOCATION (in priority order)
+----------------------------------------------------------------------------------------------------------------------
+#   ID      Name           Class      Acres  Crop        Products (kg)                                   Met   Subsidy
+----------------------------------------------------------------------------------------------------------------------
+1   F004-1  Kavita Saini   marginal     2.2  pigeonpeas  DAP 80, urea 10                                100%     1,110
+          -> Full share: marginal farmer, priority #1; soil estimated (no soil test).
+2   F001-1  Ramesh Kumar   marginal     1.5  rice        DAP 65, urea 105, MOP 35                       100%     1,784
+          -> Full share: marginal farmer, priority #2; soil estimated (no soil test).
+3   F003-1  Mahender Malik other        9.0  pigeonpeas  DAP 90, SSP 395, NPK12 100, NPK10 35, urea 90  100%     1,632
+          -> Full share: priority #3; got NPK_10_26_26 + NPK_12_32_16 + SSP instead of DAP (DAP ran out, same phosphorus); soil estimated (no soil test).
+4   F002-1  Sunita Devi    other        4.0  pigeonpeas  DAP 170, SSP 5, NPK10 15, urea 50              100%       807
+          -> Full share: priority #4; got NPK_10_26_26 + SSP instead of DAP (DAP ran out, same phosphorus); phosphorus-poor soil, so a larger dose; topped up from the waitlist after restock.
+5   F002-2  Sunita Devi    other        2.0  mothbeans   DAP 75, urea 10                                100%       313
+          -> Full share: priority #5; phosphorus-poor soil, so a larger dose; topped up from the waitlist after restock.
+----------------------------------------------------------------------------------------------------------------------
+
+STOCK USED
+  DAP            used      180 kg of      300 kg   (left 120)
+  SSP            used        0 kg of        0 kg   (left 0)
+  NPK_12_32_16   used        0 kg of        0 kg   (left 0)
+  NPK_10_26_26   used        0 kg of        0 kg   (left 0)
+  urea           used        0 kg of      935 kg   (left 935)
+  MOP            used        0 kg of      165 kg   (left 165)
+  subsidy        used Rs        729 of Rs 10,084
+
+Waitlist: 0 farmers. Run `python main.py restock DAP 500` when stock arrives.
+Saved output/allocations.csv and output/state.json
+

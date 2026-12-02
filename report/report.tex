@@ -1,0 +1,651 @@
+\documentclass[12pt,a4paper]{article}
+
+% ------------------------------------------------------------------ packages
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\usepackage{setspace}
+\usepackage{titlesec}
+
+\setstretch{1.25}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\captionsetup{font=small,labelfont=bf}
+\titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{18pt}{10pt}
+
+\newcommand{\rupee}{Rs.\,}
+
+% ------------------------------------------------------------------ details (edit here)
+\newcommand{\reporttitle}{Crop Recommendation and Fair Resource Allocation System}
+\newcommand{\course}{ADSSA}
+\newcommand{\guide}{Dr.\ Vijay Kumar Soni}
+\newcommand{\guiderole}{Chairperson, School of AI}
+
+% ------------------------------------------------------------------ terminal style
+\definecolor{termbg}{HTML}{1E1E1E}
+\definecolor{termfg}{HTML}{E6E6E6}
+\definecolor{dashblue}{HTML}{0B1F5C}
+\definecolor{dashgrey}{HTML}{8A9BB8}
+\definecolor{dashred}{HTML}{8B0A1A}
+\lstdefinestyle{terminal}{
+  basicstyle=\fontsize{7.8}{9.2}\selectfont\ttfamily\color{termfg},
+  backgroundcolor=\color{termbg},
+  frame=single, rulecolor=\color{termbg},
+  framesep=4pt, xleftmargin=4pt, xrightmargin=4pt,
+  breaklines=true, breakatwhitespace=true, postbreak={\mbox{\quad}},
+  columns=fixed, basewidth=0.53em, keepspaces=true, showstringspaces=false,
+  upquote=true, aboveskip=6pt, belowskip=4pt
+}
+\lstdefinestyle{terminalsmall}{style=terminal,
+  basicstyle=\fontsize{6.5}{7.6}\selectfont\ttfamily\color{termfg}}
+\renewcommand{\lstlistingname}{Terminal output}
+\newcommand{\term}[3][terminal]{\lstinputlisting[style=#1,caption={#3}]{out/#2}}
+
+\begin{document}
+
+% ================================================================== TITLE PAGE
+\begin{titlepage}
+\setstretch{1.1}
+\centering
+\vspace*{0.3cm}
+{\LARGE\bfseries \reporttitle\par}
+\vspace{0.9cm}
+{\large A PROJECT REPORT\par}
+\vspace{0.3cm}
+{\large \course\par}
+\vspace{0.7cm}
+Submitted by\par
+\vspace{0.5cm}
+{\bfseries Chaitanya Malhotra (DL.AI.U4AID25016)\par
+\vspace{0.15cm}Garveet Raj (DL.AI.U4AID25020)\par
+\vspace{0.15cm}Aarna Aneja (DL.AI.U4AID25001)\par}
+\vspace{0.7cm}
+in partial fulfilment for the award of the degree of\par
+\vspace{0.4cm}
+{\bfseries BACHELOR OF TECHNOLOGY (B.Tech) IN\\
+ARTIFICIAL INTELLIGENCE AND DATA SCIENCE (AIDS)\par}
+\vspace{0.6cm}
+Under the guidance of\par
+\vspace{0.2cm}
+{\bfseries \guide\par}
+\vspace{0.6cm}
+Submitted to\par
+\vspace{0.3cm}
+\includegraphics[width=0.42\textwidth]{img/amrita_logo.png}\par
+\vspace{0.5cm}
+{\bfseries AMRITA VISHWA VIDYAPEETHAM\par
+\vspace{0.15cm}AMRITA SCHOOL OF ARTIFICIAL INTELLIGENCE\par
+\vspace{0.15cm}FARIDABAD -- 121002\par}
+\vspace{0.4cm}
+December 2026
+\end{titlepage}
+
+% ================================================================== CERTIFICATE
+\thispagestyle{empty}
+\begin{center}
+\includegraphics[width=0.85\textwidth]{img/amrita_header.png}\par
+\vspace{1cm}
+{\Large\bfseries BONAFIDE CERTIFICATE\par}
+\end{center}
+\vspace{1.2cm}
+This is to certify that this project report entitled ``\reporttitle'', submitted for \course, is the bonafide work of the following students:
+
+\begin{center}
+\begin{tabular}{ll}
+Chaitanya Malhotra & (DL.AI.U4AID25016)\\
+Garveet Raj & (DL.AI.U4AID25020)\\
+Aarna Aneja & (DL.AI.U4AID25001)
+\end{tabular}
+\end{center}
+
+They carried out the project work under my supervision.
+
+\vfill
+Signature: \rule{5cm}{0.4pt}\par
+\guide\\
+\guiderole\\
+Faridabad
+\vspace*{1cm}
+\newpage
+
+% ================================================================== DECLARATION
+\thispagestyle{empty}
+\begin{center}
+\includegraphics[width=0.85\textwidth]{img/amrita_header.png}\par
+\vspace{1cm}
+{\Large\bfseries DECLARATION BY THE CANDIDATES\par}
+\end{center}
+\vspace{1.2cm}
+We declare that the report entitled ``\reporttitle'', submitted for \course\ as part of the Bachelor of Technology degree, is the record of the project work carried out by us under the guidance of \guide\ and that this work has not formed the basis for the award of any degree, diploma, associateship, fellowship, or title in this or any other university or similar institution of higher learning.
+
+\vfill
+\begin{center}
+\begin{tabular}{p{8cm}l}
+Chaitanya Malhotra (DL.AI.U4AID25016) & Signature: \rule{3cm}{0.4pt}\\[0.9cm]
+Garveet Raj (DL.AI.U4AID25020) & Signature: \rule{3cm}{0.4pt}\\[0.9cm]
+Aarna Aneja (DL.AI.U4AID25001) & Signature: \rule{3cm}{0.4pt}
+\end{tabular}
+\end{center}
+\vspace*{1cm}
+\newpage
+
+% ================================================================== ACKNOWLEDGEMENT
+\thispagestyle{empty}
+\begin{center}
+{\Large\bfseries ACKNOWLEDGEMENT\par}
+\end{center}
+\vspace{0.8cm}
+We express our gratitude to the faculty of Amrita School of Artificial Intelligence for the opportunity to undertake this project in \course. We thank our subject coordinator, \guide, for guidance and feedback during the work. We also thank the review panel and faculty members whose suggestions at the midterm review helped improve the project and this report.
+
+We also thank the people and organisations who publish open agricultural data: the Government of India's Open Government Data platform (crop production statistics), the India Meteorological Department (rainfall records), and the authors of the public Crop Recommendation Dataset. Without these, the project could not have been tested on real numbers.
+
+\vfill
+\begin{flushright}
+Chaitanya Malhotra (DL.AI.U4AID25016)\\
+Garveet Raj (DL.AI.U4AID25020)\\
+Aarna Aneja (DL.AI.U4AID25001)
+\end{flushright}
+\vspace*{1cm}
+\newpage
+
+% ================================================================== TOC + ABSTRACT
+\pagenumbering{roman}
+\renewcommand{\contentsname}{\centering TABLE OF CONTENTS}
+\setcounter{tocdepth}{2}
+\tableofcontents
+\newpage
+
+\section*{\centering Abstract}
+\addcontentsline{toc}{section}{Abstract}
+Agriculture departments often hand out limited fertiliser and subsidy without any prioritisation: stock goes to whoever comes first, so some farmers get more than they need while others, often small and marginal farmers, get nothing. This project builds a Python program that shares a fixed stock of fertiliser and a fixed subsidy budget among registered farmers in a fair and useful way.
+
+Each farmer registers once, sees the three crops that best suit their soil, climate and the fertiliser actually in stock, and chooses one or more. The program then works out each farmer's real need, adjusted for their soil, and ranks every request with a hand-written max-heap priority queue. The priority is the extra crop income that the fertiliser creates per rupee, multiplied by a bonus for small and marginal farmers. Stock is shared in two rounds: first everyone gets up to 25\% of their need (a fairness floor), then the rest is topped up in priority order. When DAP runs out, a knapsack dynamic program picks the cheapest mix of substitutes (SSP and NPK mixes) that gives the same phosphorus. Farmers who are not fully served go on a waitlist that is served automatically when new stock arrives. Every decision comes with a one-line explanation. Three machine learning models supply the numbers: a random forest for crop fit, k-nearest neighbours to estimate soil when there is no soil test, and XGBoost for the expected yield level, trained on real Haryana crop and rainfall data.
+
+On a sample season of 60 farmers with a DAP shortage, the system created \textbf{\rupee17.1 lakh} of extra crop income against \textbf{\rupee8.3 lakh} for first-come-first-served, left \textbf{no farmer with nothing} (against 37), and raised the average need met for small and marginal farmers from \textbf{37\% to 76\%}. A brute-force check on small groups showed the greedy heap order reaches 73--100\% of the best possible order. The program runs both as a menu-driven terminal application and as a Streamlit dashboard.
+\newpage
+
+\pagenumbering{arabic}
+
+% ================================================================== 1 INTRODUCTION
+\section{Introduction}
+
+Fertiliser is one of the biggest inputs in Indian farming, and much of it is subsidised. Every season, though, the supply that reaches a district is limited, and shortages of DAP (di-ammonium phosphate) in particular are reported often~[8]. The problem statement for this project (statement 13) describes what happens next: agriculture departments distribute the limited fertiliser and subsidy without prioritisation or optimisation, which results in wastage or in critical needs going unmet.
+
+In practice, the common method is first come, first served (FCFS). Farmers who arrive early get their full request; those who arrive late may get nothing, however small their farm or however much the fertiliser would help them. FCFS also ignores two simple facts: a farmer whose soil is already rich in a nutrient needs less of it, and when DAP is gone, other products (single super phosphate and NPK mixes) can supply the same phosphorus.
+
+This project builds a program that a block or district agriculture office could use instead. Farmers register before the season; the office then runs one distribution step that shares the stock and the subsidy budget among everyone who registered. The program:
+
+\begin{enumerate}[itemsep=2pt]
+  \item recommends crops that suit each farmer's soil and climate \emph{and} can be supported with the fertiliser actually in stock;
+  \item works out each farmer's real need, adjusted for their soil;
+  \item shares fertiliser and subsidy using a priority queue, so that every rupee creates as much extra crop income as possible while small farmers are protected;
+  \item uses substitutes when DAP runs out, choosing the cheapest mix with a knapsack dynamic program;
+  \item keeps a waitlist that is served when new stock arrives; and
+  \item explains every decision in one line, so that farmers and officers can see why.
+\end{enumerate}
+
+Figure~\ref{fig:pipeline} shows the overall flow.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum height=1.0cm, inner sep=4pt},
+  main/.style={box, fill=blue!6, font=\footnotesize\bfseries},
+  arr/.style={-{Stealth[length=2mm]}}]
+\node[box] (reg) {Farmers\\register};
+\node[main, right=0.45cm of reg] (rec) {Top-3 crop\\recommendation};
+\node[main, right=0.45cm of rec] (need) {Need +\\priority score};
+\node[main, right=0.45cm of need] (alloc) {Two-round\\heap allocation};
+\node[box, right=0.45cm of alloc] (out) {Allocation +\\explanations};
+\node[box, below=0.6cm of alloc] (dp) {Knapsack DP\\(substitutes)};
+\node[box, below=0.6cm of out] (wl) {Waitlist\\(restock)};
+\node[box, below=0.6cm of rec, fill=orange!8] (ml) {ML: crop fit, soil,\\yield level};
+\draw[arr] (reg) -- (rec); \draw[arr] (rec) -- (need); \draw[arr] (need) -- (alloc); \draw[arr] (alloc) -- (out);
+\draw[arr] (alloc) -- (dp); \draw[arr] (out) -- (wl); \draw[arr] (wl.west) -- (dp.east);
+\draw[arr] (ml) -- (rec); \draw[arr] (ml.east) -| (need.south);
+\end{tikzpicture}}
+\caption{Overall flow of the system}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection*{Related work}
+Table~\ref{tab:lit} summarises three recent studies close to this project. Each one covers one part of the problem; none of them shares scarce fertiliser between individual farmers, swaps in substitutes when DAP runs out, or explains each decision.
+
+\begin{table}[H]
+\centering
+\caption{Recent studies related to this project}
+\label{tab:lit}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Study} & \textbf{Key finding} & \textbf{What it misses}\\
+\midrule
+Karbassi Yazdi et al., 2026~[1]: crop yield forecasting in rainfed India & Machine learning can predict crop yields in India for years it has never seen & Predicts yield only; no sharing of scarce inputs\\
+Garg \& Saxena, 2025~[2]: who gains from farm subsidies in India & Targeting fertiliser subsidy to smaller farmers helps the poorest and raises welfare & Policy model; no farmer-level allocation tool\\
+Afzal et al., 2025~[3]: crop recommendation from soil data & About 98\% accuracy recommending 22 crops from soil and climate & Ignores whether the crop's fertiliser is in stock\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ================================================================== 2 OBJECTIVES
+\section{Objectives}
+The objectives of this project are:
+\begin{enumerate}[itemsep=3pt]
+  \item Build a registration step where each farmer enters their land, district and (if they have one) Soil Health Card values, sees the top three crops for their situation, and chooses one or more crops.
+  \item Work out each farmer's fertiliser need in kilograms of nitrogen (N), phosphorus (P) and potassium (K), adjusted for their soil.
+  \item Rank all requests with a hand-written max-heap priority queue, using expected extra income per rupee and a bonus for small and marginal farmers.
+  \item Share the stock in two rounds, with a fairness floor so that no farmer is left with nothing while stock lasts.
+  \item Use a knapsack dynamic program to choose the cheapest substitute mix when DAP runs out.
+  \item Keep a waitlist that is served automatically when new stock arrives, and explain every decision in one line.
+  \item Compare the system with first-come-first-served on the same farmers and stock, and check the greedy order against brute force.
+  \item Provide two ways to use the system: a menu-driven terminal program and a browser dashboard.
+\end{enumerate}
+
+% ================================================================== 3 METHODOLOGY
+\section{Methodology}
+
+\subsection{Implementation structure}
+The program is written in Python (about 2,800 lines in total). It is split into small modules so that each part can be read and tested on its own. Both the terminal program and the dashboard call the same core modules, so they always give the same numbers. Table~\ref{tab:modules} lists the main parts.
+
+\begin{table}[H]
+\centering
+\caption{Main modules and what each one does}
+\label{tab:modules}
+\small
+\begin{tabularx}{\textwidth}{>{\ttfamily}l X}
+\toprule
+\textrm{\textbf{Module}} & \textbf{Responsibility}\\
+\midrule
+\multicolumn{2}{l}{\textit{User interfaces}}\\
+\quad main.py & Menu-driven terminal program (also accepts direct commands)\\
+\quad dashboard.py & Streamlit dashboard with five tabs\\
+\multicolumn{2}{l}{\textit{Core logic}}\\
+\quad core/register.py & Asks each farmer's details, shows the top-3 crops, saves their choices\\
+\quad core/need.py & Soil-adjusted need, crop response curve, extra income\\
+\quad core/recommend.py & Scores crops by fit, value and fertiliser availability\\
+\quad core/pipeline.py & Prepares each farmer: land class, soil estimate, need, priority\\
+\quad core/allocate.py & Two-round allocation using the priority queue\\
+\quad core/substitute.py & Substitute plan when DAP runs out (uses the knapsack DP)\\
+\quad core/waitlist.py & Saves the season, serves the waitlist on restock\\
+\quad core/explain.py, report.py & One-line reasons, tables and CSV output\\
+\multicolumn{2}{l}{\textit{Data structures (hand-written)}}\\
+\quad utils/ranking.py & Array-based max-heap (priority queue)\\
+\quad utils/knapsack.py & Minimum-cost cover dynamic program\\
+\quad utils/queue.py & Linked-list FIFO queue, used for the FCFS baseline\\
+\multicolumn{2}{l}{\textit{Machine learning and evaluation}}\\
+\quad ml/ & Training scripts for the three models and one class to ask them\\
+\quad eval/ & FCFS baseline, comparison, brute-force checker\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Data used}
+Real public data is used wherever it was available; Table~\ref{tab:data} says which parts are real and which are practice data.
+
+\begin{table}[H]
+\centering
+\caption{Datasets and tables used}
+\label{tab:data}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.8cm} X >{\raggedright\arraybackslash}p{2.3cm}}
+\toprule
+\textbf{Data} & \textbf{What it contains} & \textbf{Type}\\
+\midrule
+Crop Production in India (data.gov.in) & District crop area and production, 1997--2015; Haryana rows 1997--2012 are used & Real\\
+IMD monsoon rainfall & June--September rainfall for the Haryana subdivision, 1901--2021 & Real\\
+Crop Recommendation Dataset (Kaggle) & 2,200 rows of soil N, P, K, pH and climate with the best crop & Real\\
+Fertiliser doses, prices, nutrient content & ICAR doses per crop; MSP 2025--26 crop prices; product N-P-K percentages & Real figures\\
+Soil samples & District soil N, P, K, pH values used to train the soil estimator & Synthetic (practice)\\
+Sample farmers and stock & 60 farmers across 10 Haryana districts, with a DAP shortage & Synthetic (practice)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Some cleaning was needed on the real data. Rice is reported as milled rice and was converted to paddy (\(\times 1.5\)); cotton is reported in bales and was converted to kapas; districts with less than 100 hectares of a crop were dropped; and single-year spikes above 2.5 times the median were removed as data errors.
+
+\subsection{Working out each farmer's need}
+For each crop, the recommended dose of N, P and K per acre (from ICAR) is multiplied by the area. The dose is then adjusted for the farmer's soil: if the soil test shows a nutrient is low, the dose is raised by 25\%; if it is high, the dose is cut by 25\%. If the farmer has no Soil Health Card, the k-nearest-neighbours model estimates the soil from nearby samples in the same district. Farmers usually manage about 20\% of their need on their own (from earlier stock or manure), so the amount requested from the office is 80\% of the adjusted dose.
+
+\subsection{Crop recommendation}
+For a farmer's district, season and soil, every crop of that season gets a score:
+\[
+\text{score} = \text{fit} \times \big(0.6 \times \text{value} + 0.4 \times \text{availability}\big)
+\]
+where \emph{fit} is the random forest's probability that the crop suits this soil and climate, \emph{value} is the expected income per acre (yield level \(\times\) MSP price, scaled to 0--1), and \emph{availability} is how well the fertiliser in stock can cover the crop's need. Multiplying by fit means a crop that does not suit the land can never be recommended just because it is valuable. The three best crops are taken out of a max-heap and shown to the farmer, with the fertiliser each would need.
+
+\subsection{Priority score}
+Every crop request gets a priority score that decides the order in which it is served:
+\[
+\text{priority} = \text{land-class bonus} \times \frac{\text{extra crop income from the full package (\rupee)}}{\text{cost of the package (\rupee)}}
+\]
+The extra income comes from a standard crop response curve. If a fraction \(x\) of the required nutrient is supplied, the yield reaches a share \(r_0 + (1-r_0)(2x - x^2)\) of its full level, where \(r_0\) is the yield the crop gives with no fertiliser. When several nutrients are short, the scarcest one limits the yield (Liebig's law of the minimum). The full yield level comes from the XGBoost model, and the price is the MSP. Farmers are put in land classes using the national definitions (Table~\ref{tab:classes}); smaller farmers get a larger bonus and a larger subsidy share.
+
+\begin{table}[H]
+\centering
+\caption{Land classes, priority bonus and subsidy share}
+\label{tab:classes}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Class} & \textbf{Total farm size} & \textbf{Priority bonus} & \textbf{Subsidy share of cost}\\
+\midrule
+Marginal & up to 2.47 acres (1 ha) & 1.50 & 50\%\\
+Small & up to 4.94 acres (2 ha) & 1.25 & 35\%\\
+Other & larger & 1.00 & 15\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Two-round allocation with a max-heap}
+All requests are pushed into a max-heap keyed on the priority score. The stock is then shared in two rounds:
+\begin{enumerate}[itemsep=2pt]
+  \item \textbf{Round 1 (fairness floor).} Requests are popped in priority order and each one is given up to 25\% of its need. This makes sure that, as long as stock lasts, nobody is left with nothing.
+  \item \textbf{Round 2 (top-up).} Requests are popped again in priority order and topped up towards their full need until the stock or the subsidy budget runs out.
+\end{enumerate}
+A request counts as fully served at 98\% of need, because products come in 5\,kg bags. The heap gives the next request in \(O(\log n)\) time, so the whole allocation runs in \(O(n \log n)\) plus the cost of the substitute step.
+
+\subsection{Substitutes with a knapsack dynamic program}
+DAP is always given first, because it is the product farmers ask for. If DAP runs out before a farmer's phosphorus need is covered, the remaining phosphorus must come from substitutes: SSP, NPK 12-32-16 or NPK 10-26-26. Choosing how many 5\,kg bags of each to give is a minimum-cost cover problem: cover at least the missing phosphorus at the lowest cost, using only bags in stock. This is solved as a 0/1 knapsack dynamic program over phosphorus in 0.1\,kg units, where each available bag is one item. Because NPK mixes also bring nitrogen and potassium, the cost of each bag is reduced by the value of that bonus N and K (priced at the urea and MOP rates), so the program does not overpay for nutrients the farmer would otherwise get from cheaper products. The DP takes \(O(\text{bags} \times T)\) time for \(T\) units of missing phosphorus; even for a large farm this is about 0.03 seconds.
+
+\subsection{Waitlist and restock}
+After distribution, every request below 98\% of need is placed on a waitlist, also stored as a max-heap so that the most deserving farmers are served first. The state of the season (stock left, budget left, what each farmer received) is saved to a file. When new stock arrives, the officer enters the product and quantity; the program reloads the season and tops up waitlisted farmers in priority order, using the same substitute logic.
+
+\subsection{Machine learning models}
+Three models supply the numbers the allocation needs. They are trained once (about 10 seconds in total) and saved. Table~\ref{tab:ml} summarises them; each result is compared with a simple baseline.
+
+\begin{table}[H]
+\centering
+\caption{Machine learning models and their results}
+\label{tab:ml}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{3.6cm} X}
+\toprule
+\textbf{Model} & \textbf{Used for} & \textbf{Result}\\
+\midrule
+Random forest (300 trees) & Crop fit from soil and climate & 99.5\% test accuracy (5-fold CV 99.7\%) against a 10\% baseline. The dataset is very clean, so this is an upper bound.\\
+k-nearest neighbours (\(k=80\)) & Soil N, P, K, pH when there is no soil test & About equal to the district average on the practice data; it will matter more with real Soil Health Card data.\\
+XGBoost (100 trees, depth 2) & Expected yield level per district and crop & Trained on real Haryana data with monsoon rainfall. Error 15.3\% against 16.3\% for the 3-year-average baseline on the 2008--12 test years.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Data structures and complexity}
+Each data structure was chosen because the task needs it, not for its own sake. Table~\ref{tab:dsa} gives the reason and the cost of each.
+
+\begin{table}[H]
+\centering
+\caption{Data structures and algorithms used}
+\label{tab:dsa}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.3cm}}
+\toprule
+\textbf{Structure} & \textbf{Why it is used} & \textbf{Cost}\\
+\midrule
+Max-heap (hand-written) & Always serve the most deserving request next; also the waitlist and top-3 crops & push/pop \(O(\log n)\)\\
+Knapsack DP (hand-written) & Cheapest substitute mix that covers the missing phosphorus & \(O(\text{bags} \times T)\)\\
+FIFO queue (linked list) & Models first-come-first-served for the comparison & enqueue/dequeue \(O(1)\)\\
+Hash maps (dict) & Look up crops, products, districts and farmers by name & \(O(1)\) average\\
+Sorting (built-in) & Order rows in reports & \(O(n \log n)\)\\
+Brute force & Try every serving order on small groups to check the greedy order & \(O(n!)\), testing only\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Evaluation method}
+The system is compared with two alternatives on the \emph{same} farmers and the \emph{same} stock:
+\begin{itemize}[itemsep=2pt]
+  \item \textbf{FCFS:} farmers are served in arrival order with their full request until stock runs out. Because the result depends on who arrives first, it is averaged over 20 random arrival orders.
+  \item \textbf{Priority, no substitutes:} our priority queue and fairness floor, but only DAP, urea and MOP may be used.
+\end{itemize}
+To check how good the greedy heap order is, a brute-force checker takes groups of 6 farmers, tries all \(6! = 720\) serving orders, and compares the best total extra income with the heap's result. Thirteen automated tests check the heap and the knapsack against brute force, and the allocation rules (floor, budget, stock limits).
+
+% ================================================================== 4 OUTPUTS
+\section{System Interfaces and Outputs}
+The system can be used in two ways: a terminal program for the office computer and a browser dashboard for presentations and quick what-if checks. Both use the same code.
+
+\subsection{Terminal program (menu driven)}
+Running the program with no arguments shows a numbered menu (Terminal output~\ref{t:menu}). Each option asks only the questions it needs, checks the answers, and returns to the menu. Pressing Ctrl+C cancels the current step. The same actions can also be typed directly as commands. The outputs below come from one real session: four farmers register, the government distributes the small stock, and then a DAP delivery arrives.
+
+\term{t_menu.txt}{Main menu\label{t:menu}}
+
+\subsubsection{Farmer registration}
+Each farmer types their name, district, village and total land. If they have a Soil Health Card they enter its N, P, K and pH values; otherwise the soil is estimated. The program then shows the top three crops with the fertiliser each would need for the whole farm. A farmer may choose more than one crop and split the land between them; each crop becomes a separate request (for example \texttt{F002-1} and \texttt{F002-2}). Terminal output~\ref{t:reg} shows the second farmer, who has a soil card and chooses two crops.
+
+\term{t_register.txt}{Registering a farmer with a soil card and two crops\label{t:reg}}
+
+Option 2 lists everyone who has registered so far (Terminal output~\ref{t:farmers}). The \emph{Farm} column is the farmer's total land, which decides the land class even when the land is split between crops.
+
+\term{t_farmers.txt}{Registered farmers\label{t:farmers}}
+
+\subsubsection{Government distribution}
+Once registration is closed, the office chooses the stock and the fairness floor and runs the distribution (Terminal output~\ref{t:dist}). The table is in priority order and every row has a reason. Here the two marginal farmers come first and are fully served. Mahender Malik's DAP runs out partway, so the knapsack DP fills the gap with SSP and both NPK mixes. Sunita Devi's two requests get only 31\% and 28\% because all phosphorus products are used up, so both go on the waitlist. The stock summary and a per-farmer summary follow.
+
+\term[terminalsmall]{t_distribute.txt}{Distribution with the small stock\label{t:dist}}
+
+\subsubsection{New stock arrives}
+When 300\,kg of DAP arrives, option 4 reloads the saved season and tops up the waitlist in priority order (Terminal output~\ref{t:restock}). Both of Sunita Devi's requests are now fully served, the reason says they were topped up after restock, and the waitlist is empty.
+
+\term[terminalsmall]{t_restock.txt}{Restock: the waitlist is served\label{t:restock}}
+
+\subsection{Dashboard}
+The Streamlit dashboard opens in a browser and has five tabs, in the order they are used. It offers three ready demo scenarios (DAP shortage, small stock, plenty of stock) and also lets the user type their own stock, budget and farmers.
+
+\textbf{1. Stock \& Settings.} The user picks a demo scenario or edits the stock table and subsidy budget, chooses which farmers to use (demo, their own, or both) and sets the fairness floor with a slider (Figure~\ref{fig:d1}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/s1_settings.png}
+\caption{Dashboard: Stock \& Settings tab}
+\label{fig:d1}
+\end{figure}
+
+\textbf{2. Farmers.} The 60 demo farmers can be viewed, and new farmers added with a form. The form shows the top three crops with the reason and the fertiliser for the whole farm; the farmer then picks one or more crops (Figure~\ref{fig:d2}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{img/s2_farmers.png}
+\caption{Dashboard: Farmers tab with the top-3 crops for a new farmer}
+\label{fig:d2}
+\end{figure}
+
+\textbf{3. Distribute.} One button shares the stock. The table shows the rank, products, a bar for the share of need met, the subsidy and the reason for every request. An expandable section below it handles restocking (Figure~\ref{fig:d3}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/s3_distribute.png}
+\caption{Dashboard: Distribute tab (60 demo farmers, DAP shortage)}
+\label{fig:d3}
+\end{figure}
+
+\textbf{4. Compare.} The same farmers and stock are shared three ways: FCFS (averaged over 20 orders), priority without substitutes, and the full system (Figure~\ref{fig:d4}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/s4_compare.png}
+\caption{Dashboard: Compare tab}
+\label{fig:d4}
+\end{figure}
+
+\textbf{5. Summary.} Headline numbers, charts of which phosphorus products went to which land class and how much of each product was used (Figure~\ref{fig:d5}), followed by a per-farmer table, the waitlist and download buttons for the allocation CSV and a text summary (Figure~\ref{fig:d6}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/s5_summary_top.png}
+\caption{Dashboard: Summary tab, headline numbers and charts}
+\label{fig:d5}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{img/s6_summary_tables.png}
+\caption{Dashboard: Summary tab, per-farmer table, waitlist and downloads}
+\label{fig:d6}
+\end{figure}
+
+% ================================================================== 5 RESULTS
+\section{Results and Discussion}
+
+\subsection{Allocation on the sample season}
+The main test uses the sample season: 60 farmers in 10 Haryana districts in the kharif season, with 3,550\,kg of DAP (well short of demand), some SSP and NPK mixes, plenty of urea and MOP, and a subsidy budget of \rupee1.2 lakh. Terminal output~\ref{t:alloc} shows parts of the allocation. The top of the list is marginal and small farmers who get their full share. Further down, once DAP is gone, farmers get SSP instead, and the reason says so. At the bottom, requests that could only be given the 25\% floor go on the waitlist. All phosphorus products are fully used, while some urea and MOP is left because phosphorus is the limiting nutrient.
+
+\term[terminalsmall]{t_allocate.txt}{Allocation for the 60-farmer sample (excerpt)\label{t:alloc}}
+
+\subsection{Comparison with first-come-first-served}
+Terminal output~\ref{t:compare} and Table~\ref{tab:results} compare the three methods on the same farmers and stock.
+
+\term[terminalsmall]{compare_fmt.txt}{Comparison of the three methods\label{t:compare}}
+
+\begin{table}[H]
+\centering
+\caption{Results on the sample season (60 farmers, DAP short)}
+\label{tab:results}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Measure} & \textbf{FCFS (today)} & \textbf{Priority, no subs.} & \textbf{Full system}\\
+\midrule
+Extra crop income created & \rupee8.3 lakh & \rupee12.1 lakh & \textbf{\rupee17.1 lakh}\\
+Farmers fully served & 19 & 18 & \textbf{34}\\
+Farmers with nothing & 37 & 0 & \textbf{0}\\
+Average need met: small + marginal & 37\% & 57\% & \textbf{76\%}\\
+Average need met: other farmers & 38\% & 30\% & \textbf{53\%}\\
+Wasted nutrients (kg above need) & 395 & 131 & 182\\
+Extra income per \rupee1 of fertiliser & \rupee3.6 & -- & \textbf{\rupee5.4}\\
+Extra income per \rupee1 of subsidy & \rupee14 & -- & \textbf{\rupee20}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=22pt, width=0.46\textwidth, height=6cm,
+  symbolic x coords={FCFS,No subs.,Full system}, xtick=data,
+  ylabel={\rupee\ lakh}, ymin=0, ymax=20,
+  nodes near coords, nodes near coords style={font=\footnotesize},
+  title={\small Extra crop income}, tick label style={font=\footnotesize},
+  enlarge x limits=0.25]
+\addplot[fill=dashblue, draw=none] coordinates {(FCFS,8.3) (No subs.,12.1) (Full system,17.1)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=11pt, width=0.46\textwidth, height=6cm,
+  symbolic x coords={FCFS,No subs.,Full system}, xtick=data,
+  ylabel={\% of need met}, ymin=0, ymax=100,
+  title={\small Average need met}, tick label style={font=\footnotesize},
+  legend style={font=\scriptsize, at={(0.5,-0.18)}, anchor=north, draw=none, legend columns=2},
+  legend image code/.code={\fill[#1] (0cm,-0.08cm) rectangle (0.25cm,0.12cm);},
+  enlarge x limits=0.25]
+\addplot[fill=dashblue, draw=none] coordinates {(FCFS,37) (No subs.,57) (Full system,76)};
+\addplot[fill=dashgrey, draw=none] coordinates {(FCFS,38) (No subs.,30) (Full system,53)};
+\legend{Small + marginal, Other}
+\end{axis}
+\end{tikzpicture}
+\caption{Extra income and need met for the three methods}
+\label{fig:compare}
+\end{figure}
+
+The full system creates about twice the extra income of FCFS from the same stock. Under FCFS, on average 37 of the 60 farmers get nothing, simply because they arrived late; with the fairness floor, nobody does. Small and marginal farmers get about twice as much of their need met. Even ``other'' (larger) farmers do better than under FCFS, because substitutes and soil-adjusted doses stretch the stock further.
+
+The two right-hand columns show where the gains come from. The priority queue and the floor fix fairness (no one left out) and raise income by about 47\%. Substitutes then add another 41\%, because SSP and NPK mixes that FCFS ignores can replace missing DAP. The full system wastes slightly more nutrients than the version without substitutes (182\,kg against 131\,kg), because substitutes come in fixed 5\,kg bags and NPK mixes bring extra N and K; this is still less than half of the FCFS waste.
+
+\subsection{Effect of the fairness floor}
+The fairness floor is a policy choice, so it can be changed. Table~\ref{tab:floor} shows the result for four values. With no floor, the heap gives everything to the highest-priority farmers and 16 are left with nothing. A floor of 25\% removes that problem. Raising it further increases total income slightly here, because of diminishing returns: the first part of a dose gives the biggest yield gain. At 75\%, however, the stock runs out before everyone reaches the floor, and 6 farmers get nothing again. We use 25\% as the default because it is the lowest floor that leaves nobody out.
+
+\begin{table}[H]
+\centering
+\caption{Effect of the fairness floor (sample season)}
+\label{tab:floor}
+\small
+\begin{tabular}{ccc}
+\toprule
+\textbf{Fairness floor} & \textbf{Extra income} & \textbf{Farmers with nothing}\\
+\midrule
+0\% & \rupee15.6 lakh & 16\\
+\textbf{25\% (default)} & \textbf{\rupee17.1 lakh} & \textbf{0}\\
+50\% & \rupee17.8 lakh & 0\\
+75\% & \rupee18.2 lakh & 6\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Brute-force check of the greedy order}
+Serving farmers in priority order is a greedy method, and greedy methods are not always optimal. Terminal output~\ref{t:check} shows the brute-force check on three random groups of 6 farmers, where all 720 orders were tried.
+
+\term{check.txt}{Brute-force check of the heap order\label{t:check}}
+
+The heap order reached 72.5\%, 100\% and 94.6\% of the best order. It is not perfect because of diminishing returns: giving one farmer their full dose may create less income than splitting the same stock between two farmers. The fairness floor partly makes up for this. The brute force is only practical for testing: 6 farmers take 9 seconds, 8 farmers would take minutes, and 10 farmers (3.6 million orders) would take hours, whereas the heap handles 60 farmers in a fraction of a second.
+
+\subsection{Machine learning results}
+Terminal output~\ref{t:train} shows the training run. The crop model's accuracy is very high because the public dataset is clean and well separated; real fields will be harder. The soil model matches the district average on practice data. The yield model, trained on real Haryana data, has a 15.3\% error against 16.3\% for simply using the average of the last three years; this is a small but honest gain, coming from the monsoon rainfall.
+
+\term{train.txt}{Training the three models\label{t:train}}
+
+\subsection{Running time}
+On the 60-farmer sample, training all three models takes about 10 seconds and is done once. A normal distribution run takes about 2--3 seconds, most of which is ML predictions (one per farmer per crop). The allocation itself, including the heap and the knapsack DP, takes about 0.17 seconds. The comparison takes about 3 seconds because it runs FCFS 20 times.
+
+\subsection{Discussion and limitations}
+The results show that a simple priority rule with a fairness floor, plus substitutes, turns the same stock into much more crop income and leaves no one out. Because every row carries a reason, officers and farmers can see why each farmer got what they got.
+
+Some limits should be stated clearly:
+\begin{itemize}[itemsep=2pt]
+  \item \textbf{Soil and farmer data are practice data.} Soil Health Card data could not be downloaded automatically, so the soil model is trained on synthetic samples with the same columns as the real data. Real farmer records are not public, so the 60 farmers are made up; doses, prices and nutrient contents follow real figures.
+  \item \textbf{Yield data stops in 2012} for Haryana, and rainfall is one number per year for the whole state, so the gain from rainfall is small.
+  \item \textbf{The crop dataset} has no wheat or mustard and does not match Haryana's climate well, which limits rabi recommendations.
+  \item \textbf{The response curve is assumed}, using a standard quadratic-plateau shape rather than local field trials.
+  \item \textbf{Substitutes are matched on nutrients.} SSP and DAP behave slightly differently in soil; matching N, P and K is the standard advice.
+\end{itemize}
+
+% ================================================================== 6 CONCLUSIONS
+\section{Conclusions}
+This project built a working system for sharing limited fertiliser and subsidy among farmers in a fair and useful way, addressing problem statement 13. Farmers register and choose crops from a recommendation that takes stock into account; the office then shares the stock using a max-heap priority queue with a fairness floor, fills DAP shortfalls with a knapsack dynamic program, keeps a waitlist for new stock, and explains every decision. On a 60-farmer sample season with a DAP shortage, the system roughly doubled the extra crop income compared with first-come-first-served (\rupee17.1 lakh against \rupee8.3 lakh), left no farmer with nothing (against 37), and doubled the share of need met for small and marginal farmers (76\% against 37\%). The same code runs as a menu-driven terminal program and as a browser dashboard.
+
+The most useful next steps are:
+\begin{enumerate}[itemsep=2pt]
+  \item replace the practice soil data with real Soil Health Card records for Haryana, and retrain the soil model;
+  \item add wheat, mustard and other rabi crops with recent yield data;
+  \item improve the greedy order with a local search step, since the brute-force check shows there is room (73--100\% of the best);
+  \item support several delivery points and transport limits, so that stock is also shared across locations; and
+  \item offer registration in Hindi and through a simple mobile form.
+\end{enumerate}
+
+% ================================================================== REFERENCES
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\begin{enumerate}[label={[\arabic*]}, leftmargin=*, itemsep=4pt]
+\small
+\item A. Karbassi Yazdi, C. Durán, I. Derpich, and G. Valdés González, ``Forecasting crop yields in rainfed India: A comparative assessment of machine learning baselines and implications for precision agribusiness,'' \emph{Agriculture}, vol.~16, no.~1, p.~65, 2026.
+\item S. Garg and S. Saxena, ``Distributional effects of agricultural interventions in India,'' STEG Working Paper 171, CEPR, Dec.~2025.
+\item H. Afzal, M. Amjad, A. Raza, K. Munir, S. G. Villar, L. A. D. Lopez, and I. Ashraf, ``Incorporating soil information with machine learning for crop recommendation to improve agricultural output,'' \emph{Scientific Reports}, vol.~15, art.~8560, 2025.
+\item D. De Clercq and A. Mahdi, ``Feasibility of machine learning-based rice yield prediction in India at the district level using climate reanalysis and remote sensing data,'' \emph{Agricultural Systems}, vol.~220, 2024.
+\item A. Adiga et al., ``Value-based resource matching with fairness criteria: Application to agricultural water trading,'' in \emph{Proc. Int. Conf. Autonomous Agents and Multiagent Systems (AAMAS)}, 2024.
+\item L. Lamanna, R. Mansini, and R. Zanotti, ``A two-phase kernel search variant for the multidimensional multiple-choice knapsack problem,'' \emph{European Journal of Operational Research}, vol.~297, no.~1, pp.~53--65, 2022.
+\item W. Shih, ``A branch and bound method for the multiconstraint zero-one knapsack problem,'' \emph{Journal of the Operational Research Society}, vol.~30, no.~4, pp.~369--378, 1979.
+\item The Statesman, ``Chhattisgarh expands fertiliser targets to offset DAP shortfall,'' 2025.
+\item Open Government Data Platform India, ``Crop Production in India (district-wise, season-wise),'' data.gov.in.
+\item India Meteorological Department, ``Sub-divisional monthly rainfall, 1901 onwards,'' via Kaggle \emph{rainfall-india} dataset.
+\item A. Ingle, ``Crop Recommendation Dataset,'' Kaggle, 2020.
+\item Indian Council of Agricultural Research (ICAR), recommended fertiliser doses for major crops; Government of India, Minimum Support Prices for Kharif and Rabi crops, 2025--26.
+\end{enumerate}
+
+\end{document}

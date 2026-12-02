@@ -1,0 +1,47 @@
+Choose an option: 3
+Which stock?
+   1. Sample stock (DAP short)
+   2. Small stock (tight on everything)
+Choose stock number: 2
+Fairness floor in % (Enter = 25): 
+
+GOVERNMENT DISTRIBUTION: 4 farmers, 5 crop requests, stock from stock_small.csv
+
+ALLOCATION (in priority order)
+----------------------------------------------------------------------------------------------------------------------
+#   ID      Name           Class      Acres  Crop        Products (kg)                                   Met   Subsidy
+----------------------------------------------------------------------------------------------------------------------
+1   F004-1  Kavita Saini   marginal     2.2  pigeonpeas  DAP 80, urea 10                                100%     1,110
+          -> Full share: marginal farmer, priority #1; soil estimated (no soil test).
+2   F001-1  Ramesh Kumar   marginal     1.5  rice        DAP 65, urea 105, MOP 35                       100%     1,784
+          -> Full share: marginal farmer, priority #2; soil estimated (no soil test).
+3   F003-1  Mahender Malik other        9.0  pigeonpeas  DAP 90, SSP 395, NPK12 100, NPK10 35, urea 90  100%     1,632
+          -> Full share: priority #3; got NPK_10_26_26 + NPK_12_32_16 + SSP instead of DAP (DAP ran out, same phosphorus); soil estimated (no soil test).
+4   F002-1  Sunita Devi    other        4.0  pigeonpeas  DAP 45, SSP 5, NPK10 15, urea 50                31%       300
+          -> Got 31% of need; got NPK_10_26_26 + SSP instead of DAP (DAP ran out, same phosphorus); limited by phosphorus stock (DAP and substitutes); phosphorus-poor soil, so a larger dose; waitlist #1.
+5   F002-2  Sunita Devi    other        2.0  mothbeans   DAP 20, urea 10                                 28%        90
+          -> Got 28% of need; limited by phosphorus stock (DAP and substitutes); phosphorus-poor soil, so a larger dose; waitlist #2.
+----------------------------------------------------------------------------------------------------------------------
+
+STOCK USED
+  DAP            used      300 kg of      300 kg   (left 0)
+  SSP            used      400 kg of      400 kg   (left 0)
+  NPK_12_32_16   used      100 kg of      100 kg   (left 0)
+  NPK_10_26_26   used       50 kg of       50 kg   (left 0)
+  urea           used      265 kg of    1,200 kg   (left 935)
+  MOP            used       35 kg of      200 kg   (left 165)
+  subsidy        used Rs      4,916 of Rs 15,000
+
+Waitlist: 2 farmers. Run `python main.py restock DAP 500` when stock arrives.
+
+PER FARMER
+----------------------------------------------------------------------------------------------------------------------
+ID    Name              Class     Crops                                       Fertiliser   Met    Subsidy
+----------------------------------------------------------------------------------------------------------------------
+F001  Ramesh Kumar      marginal  rice 1.5 ac                                     205 kg  100%      1,784
+F002  Sunita Devi       other     pigeonpeas 4 ac, mothbeans 2 ac                 145 kg   31%        390
+F003  Mahender Malik    other     pigeonpeas 9 ac                                 710 kg  100%      1,632
+F004  Kavita Saini      marginal  pigeonpeas 2.2 ac                                90 kg  100%      1,110
+----------------------------------------------------------------------------------------------------------------------
+Saved output/allocations.csv and output/state.json
+

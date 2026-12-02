@@ -1,0 +1,15 @@
+
+COMPARISON: same farmers, same stock
+--------------------------------------------------------------------------------------------------------
+Measure                                       FCFS (20 orders)   Priority, no subs           Full system
+--------------------------------------------------------------------------------------------------------
+Extra income created (Rs)                              826,796           1,211,582             1,706,364
+Farmers fully served                                      19.1                18.0                  34.0
+Farmers partly served                                      4.3                42.0                  26.0
+Farmers with nothing                                      36.6                 0.0                   0.0
+Avg need met: small + marginal farmers                     37%                 57%                   76%
+Avg need met: other farmers                                38%                 30%                   53%
+Phosphorus going to small + marginal                       43%                 60%                   53%
+Wasted nutrients (kg above field need)                     395                 131                   182
+Subsidy used (Rs)                                       58,569              67,911                84,628
+--------------------------------------------------------------------------------------------------------
