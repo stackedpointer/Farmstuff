@@ -1,13 +1,3 @@
-"""ML 2: soil nutrient estimate for farmers without a soil test.
-
-Data:   data/raw/soil_samples_SYNTHETIC.csv (stand-in for Soil Health Card
-        samples; same columns, so real data can replace it)
-Model:  k-nearest-neighbours regression on location (lat, lon)
-        -> "your soil is probably like the soil of the nearest tested fields"
-Output: N, P, K, pH
-Baseline to beat: the district average.
-"""
-
 import json
 import pathlib
 
@@ -39,7 +29,6 @@ def main():
         metrics["mae"][t] = round(mean_absolute_error(te[t], pred[:, i]), 3)
         metrics["baseline_mae"][t] = round(mean_absolute_error(te[t], base[:, i]), 3)
 
-    # refit on all rows for use in the app
     model.fit(df[["lat", "lon"]], df[TARGETS])
     SAVED.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, SAVED / "soil_model.pkl")

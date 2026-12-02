@@ -1,19 +1,3 @@
-"""Crop recommendation that also looks at what fertiliser is in stock.
-
-score = fit x (0.6 x value + 0.4 x availability)
-
-  fit           how well the crop suits soil + climate (ML crop model), 0..1
-  value         expected yield (ML yield model) x price, scaled 0..1
-  availability  how well current stock covers the crop's nutrients, 0..1
-
-Fit multiplies everything: a crop that doesn't suit the field scores low
-no matter how good its price is.
-
-Availability: for each nutrient, scarcity = stock supply / total demand
-(at most 1). A crop that needs a lot of a scarce nutrient scores lower.
-The top 3 crops are taken out of a max-heap.
-"""
-
 from core.models import NUTRIENTS
 from utils.ranking import top_k
 
@@ -23,12 +7,6 @@ NAMES = {"N": "nitrogen", "P": "phosphorus", "K": "potash"}
 
 
 def climate(district_row, season):
-    """Climate values on the same scale as the crop dataset.
-
-    The dataset's 'rainfall' is roughly a monthly number, so kharif rain is
-    divided by 3 (the main monsoon months). Rabi crops grow mostly on
-    irrigation and stored moisture, so rabi rain is used as it is.
-    """
     if season == "kharif":
         rain = district_row["kharif_rain_mm"] / 3
     else:
@@ -41,7 +19,6 @@ def climate(district_row, season):
 
 
 def scarcity(stock, products, total_demand):
-    """For each nutrient: supply / demand, capped at 1 (1 = enough for everyone)."""
     result = {}
     for n in NUTRIENTS:
         supply = 0.0
@@ -53,7 +30,6 @@ def scarcity(stock, products, total_demand):
 
 
 def availability(crop, scarce):
-    """Dose-weighted average of scarcity over the crop's nutrients."""
     total_dose = 0.0
     weighted = 0.0
     for n in NUTRIENTS:
@@ -63,7 +39,6 @@ def availability(crop, scarce):
 
 
 def recommend(candidates, fit, value, scarce, crops, k=3):
-    """Returns [(crop, score, reason)], best first."""
     max_value = max(value.values()) or 1.0
 
     scored = []

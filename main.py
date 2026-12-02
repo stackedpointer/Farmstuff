@@ -1,33 +1,3 @@
-"""Crop Recommendation & Fair Resource Allocation System - terminal program.
-
-Menu
-----
-  python main.py                            shows a numbered menu (register, show farmers,
-                                            distribute, restock, compare, check, train)
-
-Commands (the same actions, typed directly)
--------------------------------------------
-  Farmers and government (the main flow):
-  python main.py register  [--stock STOCK] [--reset]
-                                            each farmer enters their profile, sees the top
-                                            crops and picks one or more
-  python main.py farmers                    list everyone registered so far
-  python main.py distribute [--stock STOCK] government shares the stock among them
-
-  Other commands:
-  python main.py setup                      download data, make synthetic + sample data, train ML
-  python main.py train                      (re)train the 3 ML models
-  python main.py recommend FARMERS STOCK    top 3 crops for each farmer
-  python main.py allocate  FARMERS STOCK    share fertiliser + subsidy, save state
-          [--min-share 0.25]                fairness floor: everyone gets up to 25% first (default)
-  python main.py restock DAP 500 [SSP 200 ...] [--budget 20000]
-                                            add stock and serve the waitlist
-  python main.py compare   FARMERS STOCK    compare with first-come-first-served
-  python main.py check     FARMERS STOCK    brute-force check of the heap order
-
-FARMERS / STOCK default to data/sample/farmers.csv and data/sample/stock.csv
-"""
-
 import argparse
 import pathlib
 import subprocess
@@ -37,12 +7,12 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from core import loader, register, report, waitlist             # noqa: E402
-from core.allocate import allocate                               # noqa: E402
-from core.pipeline import prepare                                # noqa: E402
-from eval.brute_force import check                               # noqa: E402
-from eval.compare import compare                                 # noqa: E402
-from ml.predict import Predictor                                 # noqa: E402
+from core import loader, register, report, waitlist
+from core.allocate import allocate
+from core.pipeline import prepare
+from eval.brute_force import check
+from eval.compare import compare
+from ml.predict import Predictor
 
 STATE = ROOT / "output" / "state.json"
 REGISTERED = ROOT / "output" / "registered_farmers.csv"
@@ -89,7 +59,6 @@ def cmd_recommend(args):
 
 
 def show_and_save(farmers, allocations, wl, state, start_stock, start_budget, per_farmer=False):
-    """Print the allocation, then save it (CSV + state for restock)."""
     report.print_allocations(farmers, allocations, wl, state, start_stock, start_budget)
     if per_farmer:
         report.print_farmer_summary(farmers, allocations)
@@ -191,7 +160,6 @@ def cmd_check(args):
     print(f"took {time.time() - start:.1f} s")
 
 
-# ---------------------------------------------------------------- menu
 STOCK_FILES = {"Sample stock (DAP short)": DEFAULT_STOCK,
                "Small stock (tight on everything)": ROOT / "data" / "sample" / "stock_small.csv"}
 
@@ -273,7 +241,7 @@ def menu():
 
 
 def main():
-    if len(sys.argv) == 1:          # no command given: show the menu
+    if len(sys.argv) == 1:
         menu()
         return
     parser = argparse.ArgumentParser(description="Crop recommendation & fair fertiliser allocation")
@@ -288,7 +256,6 @@ def main():
         p.add_argument("--min-share", type=float, default=0.25,
                        help="round 1 gives everyone up to this share of their need (0 = off)")
 
-    # farmers and government
     p = command("register", cmd_register, "farmers enter details and pick crops")
     p.add_argument("--stock", default=DEFAULT_STOCK, type=pathlib.Path)
     p.add_argument("--reset", action="store_true", help="start a new season (clear registrations)")
@@ -297,7 +264,6 @@ def main():
     p.add_argument("--stock", default=DEFAULT_STOCK, type=pathlib.Path)
     min_share(p)
 
-    # data, models and the sample season
     command("setup", cmd_setup, "download data, make sample data, train models")
     command("train", cmd_train, "train the 3 ML models")
     for name, func, help_text in (("recommend", cmd_recommend, "top 3 crops per farmer"),

@@ -1,5 +1,3 @@
-"""Print tables in the terminal and write CSV files."""
-
 import csv
 
 from core import need as N
@@ -28,7 +26,6 @@ def get_priority(farmer):
 
 
 def priority_order(farmers):
-    """Farmers from highest to lowest priority (sorted() keeps ties in their order)."""
     return sorted(farmers, key=get_priority, reverse=True)
 
 
@@ -139,7 +136,6 @@ def print_comparison(results):
 
 
 def print_farmer_summary(farmers, allocations):
-    """One line per farmer (adds up all their crops)."""
     totals = {}
     for f in farmers:
         base = f.farmer_id.split("-")[0]

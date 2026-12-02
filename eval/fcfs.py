@@ -1,18 +1,9 @@
-"""First-come-first-served (FCFS): how inputs are often handed out today.
-
-Farmers are served in the order they arrived, using a FIFO queue.
-Each asks for the standard package for their crop at the full recommended
-dose (no soil test, no substitutes): DAP for phosphorus, MOP for potash,
-urea for the rest of nitrogen. They get whatever is left.
-"""
-
 from core import need as N
 from core.models import NUTRIENTS, Allocation
 from utils.queue import Queue
 
 
 def standard_request(farmer, crop, products):
-    """kg of DAP / MOP / urea a farmer asks for without a soil test."""
     ha = farmer.acres / N.ACRES_PER_HA
     want = {}
     for n in NUTRIENTS:
@@ -28,9 +19,8 @@ def standard_request(farmer, crop, products):
 
 
 def fcfs(farmers, stock, budget, products, crops, order=None):
-    """order: list of farmers in arrival order (default: row order of the CSV)."""
     stock = dict(stock)
-    queue = Queue(order if order is not None else farmers)   # rows are in arrival order
+    queue = Queue(order if order is not None else farmers)
     allocations = {f.farmer_id: Allocation(f.farmer_id) for f in farmers}
 
     while not queue.is_empty():
@@ -38,14 +28,12 @@ def fcfs(farmers, stock, budget, products, crops, order=None):
         alloc = allocations[f.farmer_id]
         request = standard_request(f, crops[f.crop], products)
 
-        # take what is asked for, or whatever is left
         take = {}
         cost = 0.0
         for name in request:
             take[name] = min(request[name], stock.get(name, 0))
             cost += take[name] * products[name].price_rs_per_kg
 
-        # subsidy budget may only cover part of it
         subsidy = f.subsidy_share * cost
         if subsidy > budget:
             factor = budget / subsidy

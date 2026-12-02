@@ -1,9 +1,3 @@
-"""Tests for the hand-written data structures.
-
-Each one is checked against a simple, obviously-correct version
-(Python's sorted(), or trying every combination).
-"""
-
 import itertools
 import random
 
@@ -51,7 +45,6 @@ def test_queue_is_first_in_first_out():
 
 
 def brute_force_cover(items, target):
-    """Try every combination of bag counts; return the lowest cost reaching target."""
     ranges = [range(stock + 1) for _, _, _, stock in items]
     best_amount, best_cost = 0, 0.0
     for counts in itertools.product(*ranges):
@@ -77,7 +70,6 @@ def test_knapsack_matches_brute_force():
         exp_amount, exp_cost = brute_force_cover(items, target)
         assert achieved == exp_amount
         assert abs(cost - exp_cost) < 1e-9
-        # the bags it says it used really give that amount and cost
         gain = {n: g for n, g, _, _ in items}
         price = {n: p for n, _, p, _ in items}
         stock = {n: s for n, _, _, s in items}

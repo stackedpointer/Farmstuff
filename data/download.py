@@ -1,23 +1,3 @@
-"""Download the public datasets the project uses (all REAL data).
-
-1. crop_recommendation.csv
-   soil N, P, K, pH + temperature, humidity, rainfall -> crop label
-   (Kaggle "Crop Recommendation Dataset", GitHub mirror)
-
-2. crop_production.csv
-   district-wise crop area and production, India 1997-2015
-   (Kaggle "Crop Production in India", from data.gov.in; GitHub mirror)
-   Haryana rows cover 1997-2012.
-
-3. rainfall_haryana_monsoon.csv
-   IMD monsoon rainfall (June-September) for the "Haryana, Delhi &
-   Chandigarh" subdivision, 1901-2021. Taken from the R package IndiAPIs
-   (CRAN mirror on GitHub), which keeps the Kaggle "rainfall-india" data.
-   The file is in R format, so `pyreadr` converts it to CSV.
-
-Usage:  python data/download.py
-"""
-
 import csv
 import pathlib
 import tempfile
@@ -52,7 +32,7 @@ def download_rainfall():
     if dest.exists():
         print("already have rainfall_haryana_monsoon.csv")
         return
-    import pyreadr                      # only needed for this one step
+    import pyreadr
 
     print("downloading rainfall (R format) ...")
     with tempfile.TemporaryDirectory() as tmp:

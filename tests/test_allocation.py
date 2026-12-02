@@ -1,5 +1,3 @@
-"""Tests for the allocation rules (no ML needed: uses the simple fallbacks)."""
-
 import pathlib
 
 from core import loader
@@ -13,7 +11,6 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 class NoML:
-    """Stand-in predictor so tests don't depend on trained models."""
 
     def crop_fit(self, features, candidates):
         return {c: 1.0 / len(candidates) for c in candidates}
@@ -52,7 +49,6 @@ def test_nobody_gets_much_more_than_needed():
     for f in farmers:
         a = allocations[f.farmer_id]
         for n in ("N", "P", "K"):
-            # allowed slack: rounding up to 5 kg bags, and nitrogen that comes with DAP
             assert a.delivered[n] <= f.need[n] + 10, (f.farmer_id, n)
 
 

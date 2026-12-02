@@ -1,22 +1,8 @@
-"""Get every farmer ready before allocation.
-
-For each farmer:
-  1. land class (marginal / small / other) -> subsidy share and priority weight
-  2. soil: use the soil test, or estimate it with the ML soil model
-  3. ML crop fit + ML yield level for every crop of the season
-  4. recommend the top 3 crops (also looking at what's in stock)
-  5. chosen crop = farmer's own choice if given, otherwise our top pick
-  6. need (kg N, P, K), expected extra income, and priority score
-"""
-
 from core import need as N
 from core.recommend import climate, recommend, scarcity
 
 
 def land_class(farmer, rules):
-    """rules are sorted by max_acres: (name, max_acres, subsidy_share, weight).
-    Uses the whole farm (total_acres), so splitting land between crops
-    doesn't change a farmer's class."""
     farm = farmer.total_acres if farmer.total_acres else farmer.acres
     for name, max_acres, subsidy_share, weight in rules:
         if farm <= max_acres:
@@ -26,7 +12,6 @@ def land_class(farmer, rules):
 
 
 def fill_soil(farmer, predictor):
-    """Use the soil test if there is one, otherwise the ML estimate."""
     if None not in (farmer.soil_n, farmer.soil_p, farmer.soil_k, farmer.ph):
         farmer.soil_source = "soil test"
         return
@@ -45,7 +30,6 @@ def crops_by_season(crops):
 def prepare(farmers, stock, products, crops, districts, rules, predictor):
     season_crops = crops_by_season(crops)
 
-    # ---- pass 1: land class, soil, ML fit and ML yield for every crop ----
     fits = {}
     values = {}
     levels = {}
@@ -61,11 +45,10 @@ def prepare(farmers, stock, products, crops, districts, rules, predictor):
         levels[f.farmer_id] = {}
         values[f.farmer_id] = {}
         for c in candidates:
-            level = predictor.yield_level(f.district, c)      # assume a normal monsoon
+            level = predictor.yield_level(f.district, c)
             levels[f.farmer_id][c] = level
             values[f.farmer_id][c] = level * crops[c].price_rs_per_q
 
-    # ---- total demand for each nutrient (using each farmer's likely crop) ----
     demand = {"N": 0.0, "P": 0.0, "K": 0.0}
     for f in farmers:
         likely = likely_crop(f, season_crops[f.season], fits[f.farmer_id], values[f.farmer_id])
@@ -74,7 +57,6 @@ def prepare(farmers, stock, products, crops, districts, rules, predictor):
             demand[n] += need[n]
     scarce = scarcity(stock, products, demand)
 
-    # ---- pass 2: recommend, choose crop, need, priority ----
     for f in farmers:
         candidates = season_crops[f.season]
         f.recommendations = recommend(candidates, fits[f.farmer_id], values[f.farmer_id],
@@ -90,7 +72,6 @@ def prepare(farmers, stock, products, crops, districts, rules, predictor):
         f.yield_level_q_ha = levels[f.farmer_id][f.crop]
         f.required = N.required_kg(f, crop)
         f.need = N.need_kg(f.required)
-        # priority = extra income per rupee of fertiliser, times the small-farmer weight
         gain = N.extra_income(f, crop, f.need)
         cost = N.standard_package_cost(f.need, products)
         f.priority = f.priority_weight * gain / max(cost, 1.0)
@@ -99,7 +80,6 @@ def prepare(farmers, stock, products, crops, districts, rules, predictor):
 
 
 def likely_crop(farmer, candidates, fit, value):
-    """The farmer's choice if valid, otherwise the crop with the best fit x value."""
     if farmer.preferred_crop in candidates:
         return farmer.preferred_crop
     best, best_score = None, -1.0

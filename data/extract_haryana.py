@@ -1,16 +1,3 @@
-"""Cut the 1 GB national Soil Health Card file down to Haryana only.
-
-The India Data Portal "Soil Nutrient Analysis" file covers all of India.
-This script reads it one line at a time (so it never loads 1 GB into memory)
-and keeps only the rows for one state.
-
-Usage (on your own computer, from the project folder):
-    python data/extract_haryana.py  path/to/the_big_file.csv
-    python data/extract_haryana.py  path/to/the_big_file.csv  Punjab     # another state
-
-Output: data/raw/soil_haryana.csv  (plus a short summary printed on screen)
-"""
-
 import csv
 import pathlib
 import sys
@@ -19,11 +6,10 @@ OUT_DIR = pathlib.Path(__file__).resolve().parent / "raw"
 
 
 def open_text(path):
-    """Government files are sometimes not plain UTF-8; try the common encodings."""
     for encoding in ("utf-8-sig", "latin-1"):
         try:
             f = open(path, newline="", encoding=encoding)
-            f.readline()          # test that it can be read
+            f.readline()
             f.seek(0)
             return f
         except UnicodeDecodeError:
@@ -32,7 +18,6 @@ def open_text(path):
 
 
 def find_state_column(header):
-    """The column whose name contains 'state' (e.g. 'State', 'state_name')."""
     for i, name in enumerate(header):
         if "state" in name.lower():
             return i

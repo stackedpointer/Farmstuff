@@ -1,16 +1,3 @@
-"""Make realistic SAMPLE farmers and stock for one kharif season in Haryana.
-
-The farmers are made up (real farmer records are not public), but acres,
-crops, soil ranges and doses follow real patterns:
-  * ~45% marginal (< 2.47 acres), ~30% small, ~25% others
-  * wetter eastern districts prefer rice, drier western ones cotton / pulses
-  * ~40% have a soil test; the rest get an ML soil estimate
-  * ~60% state a preferred crop; the rest ask for a recommendation
-Stock is set so phosphorus (DAP) is clearly short, which is the common case.
-
-Usage:  python data/sample/generate.py
-"""
-
 import csv
 import pathlib
 import random
@@ -71,7 +58,7 @@ def main():
             "soil_n": "", "soil_p": "", "soil_k": "", "ph": "",
             "preferred_crop": preferred,
         }
-        if rng.random() < 0.4:      # has a soil test
+        if rng.random() < 0.4:
             row["soil_n"] = round(rng.uniform(15, 80))
             row["soil_p"] = round(rng.uniform(25, 75))
             row["soil_k"] = round(rng.uniform(25, 60))
@@ -89,7 +76,6 @@ def main():
         w.writeheader()
         w.writerows(farmers)
 
-    # Stock: phosphorus short. DAP covers ~40% of P need, substitutes ~25% more.
     def bags(kg):
         return int(kg // 50) * 50
     stock = [

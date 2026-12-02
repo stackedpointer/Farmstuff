@@ -1,9 +1,3 @@
-"""Save the season, and serve the waitlist when new stock arrives.
-
-output/state.json keeps the remaining stock, the remaining budget, every
-farmer and their allocation, so `restock` can continue where `allocate` stopped.
-"""
-
 import json
 
 from core import need as N
@@ -13,7 +7,6 @@ from utils.ranking import MaxHeap
 
 
 def save(path, farmers, allocations, state):
-    """vars(obj) gives an object's fields as a dictionary, which JSON can store."""
     farmer_list = []
     for f in farmers:
         farmer_list.append(vars(f))
@@ -27,7 +20,6 @@ def save(path, farmers, allocations, state):
 
 
 def copy_fields(obj, saved):
-    """Put every saved field back onto the object."""
     for key in saved:
         setattr(obj, key, saved[key])
     return obj
@@ -47,7 +39,6 @@ def load(path):
 
 
 def restock(farmers, allocations, state, products, crops, added_stock, added_budget=0.0):
-    """Add new stock, then serve waitlisted farmers in priority order."""
     for name in added_stock:
         state.stock[name] = state.stock.get(name, 0) + added_stock[name]
     state.budget += added_budget
@@ -69,7 +60,6 @@ def restock(farmers, allocations, state, products, crops, added_stock, added_bud
 
 
 def waitlist_positions(waitlist):
-    """farmer_id -> position (1 = next to be served). Pops a copy of the heap."""
     copy = MaxHeap(waitlist.items())
     positions = {}
     while not copy.is_empty():

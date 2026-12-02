@@ -1,18 +1,3 @@
-"""Fair allocation of fertiliser and subsidy using a max-heap.
-
-1. Put every farmer in a max-heap, keyed on priority
-   (extra income per rupee of fertiliser x small-farmer weight).
-2. Pop the top farmer. Turn their need into products with the substitute
-   finder (knapsack DP). Charge the subsidy. Take the stock.
-3. Repeat until the heap is empty.
-4. Fairness floor (--min-share, default 0.25): round 1 gives everyone up to
-   25% of their need, round 2 tops up in priority order.
-5. Anyone who got less than their need goes on the waitlist (another max-heap).
-
-This is a greedy method: always serve the highest priority next.
-eval/brute_force.py checks how close it gets to the best possible order.
-"""
-
 from core import need as N
 from core.models import NUTRIENTS, Allocation
 from core.substitute import plan, scale_down
@@ -20,11 +5,10 @@ from utils.ranking import MaxHeap
 
 SUBSTITUTES = ("SSP", "NPK_12_32_16", "NPK_10_26_26")
 BASIC_PRODUCTS = ("urea", "DAP", "MOP")
-FULL = 0.98          # 98% of need counts as "fully served" (bags are 5 kg)
+FULL = 0.98
 
 
 class State:
-    """What is left: stock (kg per product) and subsidy budget (Rs)."""
 
     def __init__(self, stock, budget):
         self.stock = dict(stock)
@@ -37,20 +21,17 @@ def add_note(alloc, reason):
 
 
 def serve(farmer, target, state, products, alloc):
-    """Give `farmer` up to `target` kg of each nutrient from what's left."""
     if max(target.values()) <= 0.01:
         return
 
     use, delivered, cost = plan(target, state.stock, products)
 
-    # can the subsidy budget pay for it? if not, shrink the plan
     subsidy = farmer.subsidy_share * cost
     if subsidy > state.budget + 1e-6:
         use, delivered, cost = scale_down(use, products, state.budget / subsidy)
         subsidy = farmer.subsidy_share * cost
         add_note(alloc, "subsidy budget")
 
-    # take it out of stock and record it
     for name in use:
         state.stock[name] -= use[name]
         alloc.products[name] = alloc.products.get(name, 0) + use[name]
@@ -62,7 +43,6 @@ def serve(farmer, target, state, products, alloc):
     alloc.subsidy_rs += subsidy
     state.budget -= subsidy
 
-    # if the target wasn't met, note what ran out
     if N.fraction_met(target, delivered) < FULL:
         if target["P"] - delivered["P"] > 0.5:
             add_note(alloc, "phosphorus stock (DAP and substitutes)")
@@ -81,7 +61,6 @@ def remaining_need(farmer, alloc, share=1.0):
 
 def allocate(farmers, stock, budget, products, crops, min_share=0.0, substitutes=True):
     if not substitutes:
-        # used in the comparison: same heap, but only urea / DAP / MOP allowed
         products = {name: products[name] for name in BASIC_PRODUCTS}
 
     state = State(stock, budget)

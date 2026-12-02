@@ -1,18 +1,3 @@
-"""Dashboard for the Crop Recommendation & Fair Resource Allocation System.
-
-Run:   streamlit run dashboard.py
-
-Five tabs, in the order you use them:
-  1. Stock & Settings  - pick a demo scenario or type your own stock and budget
-  2. Farmers           - demo farmers, your own farmers (top 3 crops, pick one or more)
-  3. Distribute        - share the stock; restock the waitlist
-  4. Compare           - the same farmers shared first-come-first-served vs our method
-  5. Summary           - headline numbers, charts, per-farmer table, downloads
-
-The dashboard only calls the existing code (core/, ml/, eval/), so its numbers
-are exactly what the terminal program gives.
-"""
-
 import pathlib
 
 import pandas as pd
@@ -43,16 +28,15 @@ NAVY, MAROON, GREY, MID = "#002060", "#820019", "#BFBFBF", "#8497B0"
 
 st.set_page_config(page_title="Fair Fertiliser Sharing", layout="wide")
 
-# ---------------------------------------------------------------- loaded once per session
 if "predictor" not in st.session_state:
     st.session_state.crops = loader.load_crops()
     st.session_state.products = loader.load_products()
     st.session_state.districts = loader.load_districts()
     st.session_state.rules = loader.load_subsidy_rules()
     st.session_state.predictor = Predictor(st.session_state.crops)
-    st.session_state.my_farmers = []          # rows typed in on the Farmers tab
-    st.session_state.pending = None           # a farmer waiting to pick crops
-    st.session_state.results = None           # the last distribution
+    st.session_state.my_farmers = []
+    st.session_state.pending = None
+    st.session_state.results = None
     st.session_state.comparison = None
 
 crops = st.session_state.crops
@@ -62,7 +46,6 @@ rules = st.session_state.rules
 predictor = st.session_state.predictor
 
 
-# ---------------------------------------------------------------- helpers
 def scenario_stock(name):
     path, factor = SCENARIOS[name]
     stock, budget = loader.load_stock(path)
@@ -72,7 +55,6 @@ def scenario_stock(name):
 
 
 def build_farmers(mode):
-    """Fresh Farmer objects for the chosen mode (demo, mine or both)."""
     farmers = []
     if mode in ("Demo farmers only", "Both"):
         farmers.extend(loader.load_farmers(SAMPLE_FARMERS))
@@ -80,7 +62,7 @@ def build_farmers(mode):
         for row in st.session_state.my_farmers:
             farmers.append(Farmer(**row))
     for i, f in enumerate(farmers):
-        f.arrival = i                          # order of arrival (for first-come-first-served)
+        f.arrival = i
     return farmers
 
 
@@ -106,7 +88,6 @@ def results_table(res):
 
 
 def farmer_summary(res):
-    """One row per farmer (adds up all their crops)."""
     totals = {}
     for f in res["farmers"]:
         base = f.farmer_id.split("-")[0]
@@ -167,7 +148,6 @@ def summary_text(res, settings):
     return "\n".join(lines)
 
 
-# ================================================================ header
 st.title("Fair Fertiliser Sharing")
 st.caption("Crop recommendation and fair sharing of scarce fertiliser and subsidy: "
            "priority queue (max-heap) + knapsack DP, with ML for the numbers.")
@@ -178,7 +158,6 @@ if predictor.using_fallback:
 tab_stock, tab_farmers, tab_share, tab_compare, tab_summary = st.tabs(
     ["1 · Stock & Settings", "2 · Farmers", "3 · Distribute", "4 · Compare", "5 · Summary"])
 
-# ================================================================ 1. STOCK & SETTINGS
 with tab_stock:
     left, right = st.columns([1, 1])
     with left:
@@ -206,7 +185,6 @@ with tab_stock:
                 "signature": (scenario, mode, min_share, budget, tuple(stock.values()),
                               len(st.session_state.my_farmers))}
 
-# ================================================================ 2. FARMERS
 with tab_farmers:
     current = build_farmers(mode)
     if mode in ("Demo farmers only", "Both"):
@@ -302,7 +280,6 @@ with tab_farmers:
             st.session_state.pending = None
             st.rerun()
 
-# ================================================================ 3. DISTRIBUTE
 with tab_share:
     farmers_now = build_farmers(mode)
     st.write(f"**{len(farmers_now)} crop requests** ({mode.lower()}), stock: {scenario}, "
@@ -341,7 +318,6 @@ with tab_share:
             st.success(st.session_state.message)
             st.session_state.message = None
 
-# ================================================================ 4. COMPARE
 with tab_compare:
     st.write("The same farmers and stock, shared three ways. First-come-first-served is averaged over 20 random arrival orders.")
     if st.button("Run comparison", disabled=not build_farmers(mode)):
@@ -374,7 +350,6 @@ with tab_compare:
         c3.bar_chart(fair, x="Method", y=["Small + marginal", "Other farmers"], color=[NAVY, GREY],
                      stack=False, sort=False, x_label="", y_label="% of need")
 
-# ================================================================ 5. SUMMARY
 with tab_summary:
     res = st.session_state.results
     if not res:

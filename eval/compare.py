@@ -1,18 +1,3 @@
-"""Compare three ways of handing out the same stock:
-
-  1. FCFS                - first come first served (today), averaged over
-                           many random arrival orders
-  2. Priority, no subs   - our heap, but only urea / DAP / MOP
-  3. Full system         - our heap + soil-based need + substitutes
-
-Measures (all in plain numbers):
-  * total extra income created (Rs, no fairness weights)
-  * farmers fully served / partly served / with nothing
-  * average share of need met for small+marginal farmers vs others
-  * share of the phosphorus that went to small+marginal farmers
-  * wasted nutrients: kg given above what the field needed
-"""
-
 import random
 
 from core import need as N

@@ -1,19 +1,3 @@
-"""Generate SYNTHETIC soil samples for the soil model.
-
-Why synthetic: Soil Health Card samples could not be downloaded
-automatically. This file copies the *shape* of the real data (same columns)
-with realistic Haryana-like values, so the soil model and pipeline can be
-built and tested now. Replace it with real data when available. The file
-name ends in _SYNTHETIC on purpose.
-
-Output: data/raw/soil_samples_SYNTHETIC.csv  (lat, lon, district, N, P, K, ph)
-
-Soil values use the same scale as crop_recommendation.csv so both models
-use the same units.
-
-Usage:  python data/generate_synthetic.py
-"""
-
 import pathlib
 
 import numpy as np
@@ -25,9 +9,8 @@ SEED = 7
 
 
 def soil_field(lat, lon):
-    """Smooth 'true' soil pattern over Haryana (east = wetter, more N)."""
-    east = (lon - 75.0) / 2.0          # 0 in the west (Sirsa) .. ~1 in the east
-    north = (lat - 28.7) / 1.3         # 0 in the south .. ~1 in the north
+    east = (lon - 75.0) / 2.0
+    north = (lat - 28.7) / 1.3
     n = 32 + 30 * east + 6 * north
     p = 38 + 18 * north + 6 * east
     k = 48 - 12 * east + 4 * north

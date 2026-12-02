@@ -1,12 +1,3 @@
-"""Hand-written FIFO queue (linked list).
-
-Used to simulate first-come-first-served: farmers are served in the order
-they arrived, which is how inputs are often handed out today.
-
-Time: enqueue O(1), dequeue O(1).
-"""
-
-
 class _Node:
     __slots__ = ("value", "next")
 

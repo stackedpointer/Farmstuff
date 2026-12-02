@@ -1,5 +1,3 @@
-"""Read the CSV files into hash maps (Python dicts) for O(1) lookups."""
-
 import csv
 import pathlib
 
@@ -58,12 +56,10 @@ def load_districts():
 
 
 def load_subsidy_rules():
-    """Ordered list of (land_class, max_acres, subsidy_share, priority_weight)."""
     rules = []
     for r in _rows(TABLES / "subsidy_rates.csv"):
         rules.append((r["land_class"], float(r["max_acres"]),
                       float(r["subsidy_share"]), float(r["priority_weight"])))
-    # the file is already ordered from smallest to largest land size
     return rules
 
 
@@ -85,14 +81,13 @@ def load_farmers(path):
             soil_k=_num(r.get("soil_k")),
             ph=_num(r.get("ph")),
             preferred_crop=pref,
-            arrival=i,  # row order = order of arrival (used by first-come-first-served)
+            arrival=i,
             total_acres=_num(r.get("total_acres")),
         ))
     return farmers
 
 
 def load_stock(path):
-    """Returns (stock_kg: dict product -> kg, subsidy_budget_rs: float)."""
     stock, budget = {}, 0.0
     for r in _rows(path):
         item, amount = r["item"].strip(), float(r["amount"])

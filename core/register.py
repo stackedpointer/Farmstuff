@@ -1,14 +1,3 @@
-"""Farmer registration in the terminal.
-
-Each farmer:
-  1. types in their profile (name, district, village, land, season, soil test)
-  2. sees the top 3 crops for their field, with a reason for each
-  3. picks one or more of them, and how many acres of each
-The choices are saved to output/registered_farmers.csv (same columns as
-data/sample/farmers.csv, one row per crop). When every farmer is done, the
-government runs `python main.py distribute` to share the stock.
-"""
-
 import csv
 
 from core import loader
@@ -20,7 +9,6 @@ COLUMNS = ["farmer_id", "name", "district", "village", "lat", "lon", "acres", "s
            "soil_n", "soil_p", "soil_k", "ph", "preferred_crop", "total_acres"]
 
 
-# ---------------------------------------------------------------- asking
 def ask_text(prompt):
     while True:
         answer = input(prompt).strip()
@@ -45,7 +33,6 @@ def ask_number(prompt, low, high, default=None):
 
 
 def ask_choice(prompt, options):
-    """Show a numbered list and return the chosen option."""
     for i, option in enumerate(options):
         print(f"   {i + 1}. {option}")
     while True:
@@ -66,25 +53,22 @@ def ask_yes_no(prompt):
 
 
 def ask_picks(prompt, count):
-    """Read one or more numbers like '1' or '1,3' or '1 2 3'."""
     while True:
         parts = input(prompt).replace(",", " ").split()
         if parts and all(p.isdigit() and 1 <= int(p) <= count for p in parts):
             picks = []
             for p in parts:
-                if int(p) not in picks:          # ignore repeats like "1,1"
+                if int(p) not in picks:
                     picks.append(int(p))
             return picks
         print(f"  Please type one or more numbers from 1 to {count}, e.g. 1 or 1,3")
 
 
-# ---------------------------------------------------------------- saving
 def load_registered(path):
     return loader.load_farmers(path) if path.exists() else []
 
 
 def count_farmers(plots):
-    """Plots F001-1 and F001-2 belong to the same farmer F001."""
     return len({f.farmer_id.split("-")[0] for f in plots})
 
 
@@ -99,7 +83,6 @@ def save_rows(path, rows):
             writer.writerow(row)
 
 
-# ---------------------------------------------------------------- one farmer
 def read_profile(number, districts, default_season):
     print(f"\n========== Farmer {number}: profile ==========")
     name = ask_text("Name: ")
@@ -128,7 +111,6 @@ def read_profile(number, districts, default_season):
 
 
 def fertiliser_text(farmer, crop):
-    """Roughly how much DAP / urea / MOP this crop needs on this field."""
     need = need_kg(required_kg(farmer, crop))
     dap = need["P"] / 0.46
     urea = max(0.0, need["N"] - dap * 0.18) / 0.46
@@ -152,7 +134,6 @@ def show_recommendations(farmer, crops):
 
 
 def split_land(total, chosen):
-    """Ask how many acres go to each chosen crop."""
     if len(chosen) == 1:
         return [total]
     print(f"\nYou chose {len(chosen)} crops. Split your {total:g} acres between them.")
@@ -176,7 +157,6 @@ def register_one(path, stock, products, crops, districts, rules, predictor):
     season = existing[0].season if existing else None
     farmer = read_profile(count_farmers(existing) + 1, districts, season)
 
-    # recommend using everyone registered so far (for fertiliser availability)
     prepare(existing + [farmer], stock, products, crops, districts, rules, predictor)
     show_recommendations(farmer, crops)
 
@@ -184,7 +164,6 @@ def register_one(path, stock, products, crops, districts, rules, predictor):
     chosen = [farmer.recommendations[p - 1][0] for p in picks]
     plots = split_land(farmer.acres, chosen)
 
-    # save only real soil-test values; estimates are worked out again later
     tested = farmer.soil_source == "soil test"
     soil = [farmer.soil_n, farmer.soil_p, farmer.soil_k, farmer.ph] if tested else ["", "", "", ""]
     rows = []

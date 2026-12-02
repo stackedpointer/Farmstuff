@@ -1,14 +1,3 @@
-"""ML 1: crop recommendation (soil + climate fit).
-
-Data:   data/raw/crop_recommendation.csv (real public dataset)
-Model:  Random Forest classifier
-Input:  N, P, K, temperature, humidity, ph, rainfall
-Output: probability that each crop suits these conditions
-
-Only the field crops listed in data/tables/crops.csv are kept (fruit crops
-like mango or apple are not part of fertiliser distribution here).
-"""
-
 import json
 import pathlib
 
@@ -41,7 +30,6 @@ def main():
         RandomForestClassifier(n_estimators=300, min_samples_leaf=2, random_state=42),
         X, y, cv=5).mean()
 
-    # Majority-class baseline: what accuracy you get by always guessing one crop
     baseline = y_te.value_counts(normalize=True).max()
 
     SAVED.mkdir(parents=True, exist_ok=True)
