@@ -1,0 +1,28 @@
+Choose an option: 2
+This replaces the farmers registered so far. Continue? (y/n): y
+Loaded 15 ready-made farmers (18 crop requests). Earlier registrations were replaced.
+
+REGISTERED FARMERS (output/registered_farmers.csv)
+------------------------------------------------------------------------------------------
+ID       Name              District     Village       Crop         Acres   Farm
+------------------------------------------------------------------------------------------
+F001-1   Ramesh Kumar      Karnal       Gharaunda     rice           1.5    1.5
+F002-1   Sunita Devi       Sirsa        Dabwali       pigeonpeas       4      6
+F002-2   Sunita Devi       Sirsa        Dabwali       mothbeans        2      6
+F003-1   Mahender Malik    Hisar        Barwala       cotton           9      9
+F004-1   Kavita Saini      Jind         Safidon       pigeonpeas     2.2    2.2
+F005-1   Suresh Rana       Kurukshetra  Pehowa        rice           3.5    3.5
+F006-1   Geeta Hooda       Rohtak       Meham         maize          1.8    1.8
+F007-1   Balwan Singh      Bhiwani      Loharu        mothbeans       12     12
+F008-1   Poonam Sheoran    Fatehabad    Tohana        cotton           2    4.5
+F008-2   Poonam Sheoran    Fatehabad    Tohana        mungbean       2.5    4.5
+F009-1   Rajbir Yadav      Kaithal      Cheeka        rice           7.5    7.5
+F010-1   Manju Lather      Sonipat      Gohana        blackgram      0.8    0.8
+F011-1   Krishan Kadian    Hisar        Hansi         pigeonpeas       4      4
+F012-1   Anita Yadav       Karnal       Assandh       maize          2.4    2.4
+F013-1   Satbir Sangwan    Bhiwani      Tosham        cotton           6     10
+F013-2   Satbir Sangwan    Bhiwani      Tosham        mungbean         4     10
+F014-1   Neelam Saini      Jind         Julana        rice           1.2    1.2
+F015-1   Harpal Dahiya     Sonipat      Kharkhoda     maize            5      5
+------------------------------------------------------------------------------------------
+

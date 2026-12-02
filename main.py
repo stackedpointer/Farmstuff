@@ -17,6 +17,7 @@ from ml.predict import Predictor
 STATE = ROOT / "output" / "state.json"
 REGISTERED = ROOT / "output" / "registered_farmers.csv"
 DEFAULT_FARMERS = ROOT / "data" / "sample" / "farmers.csv"
+READY_FARMERS = ROOT / "data" / "sample" / "registered_farmers.csv"
 DEFAULT_STOCK = ROOT / "data" / "sample" / "stock.csv"
 
 
@@ -116,6 +117,15 @@ def cmd_register(args):
         print("\nStopped. Farmers saved so far are kept.")
 
 
+def cmd_load_farmers(args):
+    REGISTERED.parent.mkdir(parents=True, exist_ok=True)
+    REGISTERED.write_text(READY_FARMERS.read_text(encoding="utf-8"), encoding="utf-8")
+    farmers = loader.load_farmers(REGISTERED)
+    print(f"Loaded {register.count_farmers(farmers)} ready-made farmers "
+          f"({len(farmers)} crop requests). Earlier registrations were replaced.")
+    cmd_farmers(args)
+
+
 def cmd_farmers(args):
     if not REGISTERED.exists():
         print("No farmers registered yet. Run `python main.py register`.")
@@ -175,6 +185,14 @@ def menu_register():
     cmd_register(argparse.Namespace(stock=DEFAULT_STOCK, reset=reset))
 
 
+def menu_load_farmers():
+    if REGISTERED.exists():
+        if not register.ask_yes_no("This replaces the farmers registered so far. Continue? (y/n): "):
+            print("Nothing changed.")
+            return
+    cmd_load_farmers(argparse.Namespace())
+
+
 def menu_farmers():
     cmd_farmers(argparse.Namespace())
 
@@ -208,6 +226,7 @@ def menu_train():
 
 MENU = [
     ("Register farmers", menu_register),
+    ("Load ready-made registered farmers (15 farmers, no typing)", menu_load_farmers),
     ("Show registered farmers", menu_farmers),
     ("Distribute stock (government)", menu_distribute),
     ("New stock arrives (restock the waitlist)", menu_restock),
@@ -259,6 +278,7 @@ def main():
     p = command("register", cmd_register, "farmers enter details and pick crops")
     p.add_argument("--stock", default=DEFAULT_STOCK, type=pathlib.Path)
     p.add_argument("--reset", action="store_true", help="start a new season (clear registrations)")
+    command("load-farmers", cmd_load_farmers, "load 15 ready-made registered farmers")
     command("farmers", cmd_farmers, "list registered farmers")
     p = command("distribute", cmd_distribute, "government shares the stock")
     p.add_argument("--stock", default=DEFAULT_STOCK, type=pathlib.Path)

@@ -431,9 +431,16 @@ Each farmer types their name, district, village and total land. If they have a S
 
 \term{t_register.txt}{Registering a farmer with a soil card and two crops\label{t:reg}}
 
-Option 2 lists everyone who has registered so far (Terminal output~\ref{t:farmers}). The \emph{Farm} column is the farmer's total land, which decides the land class even when the land is split between crops.
+Option 3 lists everyone who has registered so far (Terminal output~\ref{t:farmers}). The \emph{Farm} column is the farmer's total land, which decides the land class even when the land is split between crops.
 
 \term{t_farmers.txt}{Registered farmers\label{t:farmers}}
+
+\subsubsection{Ready-made registered farmers}
+Typing in many farmers takes time during a demonstration, so option 2 loads 15 ready-made registered farmers (18 crop requests) from a file. They cover all ten districts, all three land classes, several farmers with Soil Health Cards, and three farmers who split their land between two crops. If farmers are already registered, the program asks before replacing them (Terminal output~\ref{t:load}). The same file can be loaded with a direct command.
+
+\term{t_load.txt}{Loading the ready-made farmers\label{t:load}}
+
+The rest of this section uses the four farmers typed in by hand above, so that each step can be followed.
 
 \subsubsection{Government distribution}
 Once registration is closed, the office chooses the stock and the fairness floor and runs the distribution (Terminal output~\ref{t:dist}). The table is in priority order and every row has a reason. Here the two marginal farmers come first and are fully served. Mahender Malik's DAP runs out partway, so the knapsack DP fills the gap with SSP and both NPK mixes. Sunita Devi's two requests get only 31\% and 28\% because all phosphorus products are used up, so both go on the waitlist. The stock summary and a per-farmer summary follow.
@@ -441,7 +448,7 @@ Once registration is closed, the office chooses the stock and the fairness floor
 \term[terminalsmall]{t_distribute.txt}{Distribution with the small stock\label{t:dist}}
 
 \subsubsection{New stock arrives}
-When 300\,kg of DAP arrives, option 4 reloads the saved season and tops up the waitlist in priority order (Terminal output~\ref{t:restock}). Both of Sunita Devi's requests are now fully served, the reason says they were topped up after restock, and the waitlist is empty.
+When 300\,kg of DAP arrives, option 5 reloads the saved season and tops up the waitlist in priority order (Terminal output~\ref{t:restock}). Both of Sunita Devi's requests are now fully served, the reason says they were topped up after restock, and the waitlist is empty.
 
 \term[terminalsmall]{t_restock.txt}{Restock: the waitlist is served\label{t:restock}}
 

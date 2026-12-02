@@ -1,4 +1,4 @@
-Choose an option: 2
+Choose an option: 3
 
 REGISTERED FARMERS (output/registered_farmers.csv)
 ------------------------------------------------------------------------------------------

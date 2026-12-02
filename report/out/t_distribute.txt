@@ -1,4 +1,4 @@
-Choose an option: 3
+Choose an option: 4
 Which stock?
    1. Sample stock (DAP short)
    2. Small stock (tight on everything)

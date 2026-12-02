@@ -1,0 +1,19 @@
+farmer_id,name,district,village,lat,lon,acres,season,soil_n,soil_p,soil_k,ph,preferred_crop,total_acres
+F001-1,Ramesh Kumar,Karnal,Gharaunda,29.54,76.97,1.5,kharif,,,,,rice,1.5
+F002-1,Sunita Devi,Sirsa,Dabwali,29.95,74.73,4.0,kharif,40.0,30.0,35.0,7.2,pigeonpeas,6.0
+F002-2,Sunita Devi,Sirsa,Dabwali,29.95,74.73,2.0,kharif,40.0,30.0,35.0,7.2,mothbeans,6.0
+F003-1,Mahender Malik,Hisar,Barwala,29.37,75.91,9.0,kharif,,,,,cotton,9.0
+F004-1,Kavita Saini,Jind,Safidon,29.41,76.67,2.2,kharif,,,,,pigeonpeas,2.2
+F005-1,Suresh Rana,Kurukshetra,Pehowa,29.98,76.58,3.5,kharif,62.0,28.0,40.0,7.8,rice,3.5
+F006-1,Geeta Hooda,Rohtak,Meham,28.98,76.29,1.8,kharif,,,,,maize,1.8
+F007-1,Balwan Singh,Bhiwani,Loharu,28.43,75.81,12.0,kharif,,,,,mothbeans,12.0
+F008-1,Poonam Sheoran,Fatehabad,Tohana,29.71,75.90,2.0,kharif,35.0,45.0,30.0,8.1,cotton,4.5
+F008-2,Poonam Sheoran,Fatehabad,Tohana,29.71,75.90,2.5,kharif,35.0,45.0,30.0,8.1,mungbean,4.5
+F009-1,Rajbir Yadav,Kaithal,Cheeka,30.05,76.34,7.5,kharif,,,,,rice,7.5
+F010-1,Manju Lather,Sonipat,Gohana,29.14,76.70,0.8,kharif,,,,,blackgram,0.8
+F011-1,Krishan Kadian,Hisar,Hansi,29.10,75.96,4.0,kharif,48.0,22.0,38.0,8.0,pigeonpeas,4.0
+F012-1,Anita Yadav,Karnal,Assandh,29.52,76.60,2.4,kharif,,,,,maize,2.4
+F013-1,Satbir Sangwan,Bhiwani,Tosham,28.87,75.92,6.0,kharif,30.0,35.0,28.0,8.3,cotton,10.0
+F013-2,Satbir Sangwan,Bhiwani,Tosham,28.87,75.92,4.0,kharif,30.0,35.0,28.0,8.3,mungbean,10.0
+F014-1,Neelam Saini,Jind,Julana,29.12,76.40,1.2,kharif,,,,,rice,1.2
+F015-1,Harpal Dahiya,Sonipat,Kharkhoda,28.87,76.91,5.0,kharif,,,,,maize,5.0
