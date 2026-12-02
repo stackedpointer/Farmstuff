@@ -7,4 +7,5 @@ matplotlib>=3.9
 seaborn>=0.13
 jupyter>=1.1
 pytest>=8.0
+streamlit>=1.40     # only for dashboard.py
 pyreadr>=0.5      # only for data/download.py (reads the rainfall file)

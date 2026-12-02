@@ -59,6 +59,23 @@ Each chosen crop is saved as its own request (`F002-1`, `F002-2`) in
 `output/registered_farmers.csv`; the small-farmer class uses the farmer's whole farm.
 `distribute` prints the allocation, a per-farmer summary, and saves `output/allocations.csv`.
 
+### Dashboard
+
+```bash
+python main.py train              # once, if the models are not trained yet
+streamlit run dashboard.py        # opens in the browser
+```
+
+Five tabs, in the order you use them:
+
+1. **Stock & Settings**: pick a demo scenario (DAP shortage, small stock, plenty of stock) or type your own stock and subsidy budget; choose demo farmers, your own farmers or both; set the fairness floor.
+2. **Farmers**: the 60 demo farmers, plus a form to add your own: it shows the top 3 crops with the fertiliser each needs, and the farmer picks one or more and splits the land.
+3. **Distribute**: share the stock (rank, products, % of need met, subsidy, reason for every request); restock to serve the waitlist.
+4. **Compare**: first come first served vs our method, on the same farmers and stock.
+5. **Summary**: headline numbers, charts, per-farmer table, waitlist, and CSV / text downloads.
+
+The dashboard calls the same code as the terminal program, so the numbers match.
+
 ### Other commands (sample season of 60 farmers)
 
 ```bash
