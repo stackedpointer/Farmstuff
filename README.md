@@ -25,6 +25,28 @@ pip install -r requirements.txt
 python main.py setup          # download real data (~15 MB), make practice data, train the 3 ML models
 ```
 
+### Easiest way: the menu
+
+```bash
+python main.py
+```
+
+```
+===== Fair Fertiliser Sharing =====
+1. Register farmers
+2. Show registered farmers
+3. Distribute stock (government)
+4. New stock arrives (restock the waitlist)
+5. Compare with first-come-first-served (60 demo farmers)
+6. Check our order against brute force (demo farmers)
+7. Train the ML models
+0. Exit
+Choose an option:
+```
+
+Type a number, answer the questions, and you come back to the menu. Ctrl+C cancels the current step.
+The commands below do the same things without the menu.
+
 ### Main flow: farmers register, then the government distributes
 
 ```bash
@@ -178,7 +200,7 @@ farmers.csv + stock.csv
 ## Folder structure
 
 ```
-main.py              terminal commands
+main.py              terminal menu + commands
 data/
   download.py        downloads the 3 real datasets
   generate_synthetic.py   practice soil + yield data

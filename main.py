@@ -1,7 +1,12 @@
 """Crop Recommendation & Fair Resource Allocation System - terminal program.
 
-Commands
---------
+Menu
+----
+  python main.py                            shows a numbered menu (register, show farmers,
+                                            distribute, restock, compare, check, train)
+
+Commands (the same actions, typed directly)
+-------------------------------------------
   Farmers and government (the main flow):
   python main.py register  [--stock STOCK] [--reset]
                                             each farmer enters their profile, sees the top
@@ -186,7 +191,91 @@ def cmd_check(args):
     print(f"took {time.time() - start:.1f} s")
 
 
+# ---------------------------------------------------------------- menu
+STOCK_FILES = {"Sample stock (DAP short)": DEFAULT_STOCK,
+               "Small stock (tight on everything)": ROOT / "data" / "sample" / "stock_small.csv"}
+
+
+def ask_stock():
+    print("Which stock?")
+    name = register.ask_choice("Choose stock number: ", list(STOCK_FILES))
+    return STOCK_FILES[name]
+
+
+def menu_register():
+    reset = register.ask_yes_no("Start a new season (clear earlier farmers)? (y/n): ")
+    cmd_register(argparse.Namespace(stock=DEFAULT_STOCK, reset=reset))
+
+
+def menu_farmers():
+    cmd_farmers(argparse.Namespace())
+
+
+def menu_distribute():
+    stock = ask_stock()
+    share = register.ask_number("Fairness floor in % (Enter = 25): ", 0, 100, default=25) / 100
+    cmd_distribute(argparse.Namespace(stock=stock, min_share=share))
+
+
+def menu_restock():
+    products = list(loader.load_products())
+    print("Which product arrived?")
+    product = register.ask_choice("Choose product number: ", products)
+    kg = register.ask_number("How many kg? ", 1, 1_000_000)
+    extra = register.ask_number("Extra subsidy in Rs (Enter = 0): ", 0, 10_000_000, default=0)
+    cmd_restock(argparse.Namespace(items=[product, str(kg)], budget=extra))
+
+
+def menu_compare():
+    cmd_compare(argparse.Namespace(farmers=DEFAULT_FARMERS, stock=DEFAULT_STOCK, orders=20, min_share=0.25))
+
+
+def menu_check():
+    cmd_check(argparse.Namespace(farmers=DEFAULT_FARMERS, stock=DEFAULT_STOCK, n=6, trials=3))
+
+
+def menu_train():
+    cmd_train(argparse.Namespace())
+
+
+MENU = [
+    ("Register farmers", menu_register),
+    ("Show registered farmers", menu_farmers),
+    ("Distribute stock (government)", menu_distribute),
+    ("New stock arrives (restock the waitlist)", menu_restock),
+    ("Compare with first-come-first-served (60 demo farmers)", menu_compare),
+    ("Check our order against brute force (demo farmers)", menu_check),
+    ("Train the ML models", menu_train),
+]
+
+
+def menu():
+    while True:
+        print("\n===== Fair Fertiliser Sharing =====")
+        for i, (label, _) in enumerate(MENU):
+            print(f"{i + 1}. {label}")
+        print("0. Exit")
+        try:
+            choice = input("Choose an option: ").strip()
+        except (KeyboardInterrupt, EOFError):
+            print("\nGoodbye.")
+            return
+        if choice == "0":
+            print("Goodbye.")
+            return
+        if not choice.isdigit() or not 1 <= int(choice) <= len(MENU):
+            print(f"Please type a number from 0 to {len(MENU)}.")
+            continue
+        try:
+            MENU[int(choice) - 1][1]()
+        except (KeyboardInterrupt, EOFError):
+            print("\nCancelled. Back to the menu.")
+
+
 def main():
+    if len(sys.argv) == 1:          # no command given: show the menu
+        menu()
+        return
     parser = argparse.ArgumentParser(description="Crop recommendation & fair fertiliser allocation")
     sub = parser.add_subparsers(dest="command", required=True)
 
