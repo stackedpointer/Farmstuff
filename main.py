@@ -171,7 +171,9 @@ def cmd_check(args):
 
 
 STOCK_FILES = {"Sample stock (DAP short)": DEFAULT_STOCK,
-               "Small stock (tight on everything)": ROOT / "data" / "sample" / "stock_small.csv"}
+               "Small stock (tight on everything)": ROOT / "data" / "sample" / "stock_small.csv",
+               "Demo stock for the 15 ready-made farmers (DAP short)":
+                   ROOT / "data" / "sample" / "stock_demo.csv"}
 
 
 def ask_stock():

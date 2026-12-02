@@ -1,0 +1,11 @@
+===== Fair Fertiliser Sharing =====
+1. Register farmers
+2. Load ready-made registered farmers (15 farmers, no typing)
+3. Show registered farmers
+4. Distribute stock (government)
+5. New stock arrives (restock the waitlist)
+6. Compare with first-come-first-served (60 demo farmers)
+7. Check our order against brute force (demo farmers)
+8. Train the ML models
+0. Exit
+Choose an option: 2

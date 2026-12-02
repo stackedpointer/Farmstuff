@@ -1,0 +1,38 @@
+Choose an option: 5
+Which product arrived?
+   1. urea
+   2. DAP
+   3. SSP
+   4. MOP
+   5. NPK_12_32_16
+   6. NPK_10_26_26
+Choose product number: 2
+How many kg? 600
+Extra subsidy in Rs (Enter = 0): 
+
+Restocked {'DAP': 600.0}. Served 6 waitlisted farmers.
+
+ALLOCATION (in priority order)
+----------------------------------------------------------------------------------------------------------------------
+#   ID      Name           Class      Acres  Crop        Products (kg)                                   Met   Subsidy
+----------------------------------------------------------------------------------------------------------------------
+   ...   (rows 1-11 are the same as before)
+12  F009-1  Rajbir Yadav   other        7.5  rice        DAP 175, SSP 420, urea 605, MOP 125            100%     2,514
+          -> Full share: priority #12; got SSP instead of DAP (DAP ran out, same phosphorus); soil estimated (no soil test); topped up from the waitlist after restock.
+13  F008-2  Poonam Sheoran small        2.5  mungbean    DAP 75, urea 30                                100%       771
+          -> Full share: small farmer, priority #13; topped up from the waitlist after restock.
+14  F013-1  Satbir Sangwan other        6.0  cotton      DAP 320, urea 605, MOP 195                     100%     2,829
+          -> Full share: priority #14; phosphorus-poor soil, so a larger dose; topped up from the waitlist after restock.
+15  F010-1  Manju Lather   marginal     0.8  blackgram   DAP 25, urea 10                                100%       367
+          -> Full share: marginal farmer, priority #15; soil estimated (no soil test); topped up from the waitlist after restock.
+16  F002-1  Sunita Devi    other        4.0  pigeonpeas  DAP 180, urea 5                                100%       733
+          -> Full share: priority #16; phosphorus-poor soil, so a larger dose; topped up from the waitlist after restock.
+17  F013-2  Satbir Sangwan other        4.0  mungbean    DAP 100                                         69%       405
+          -> Got 69% of need; limited by phosphorus stock (DAP and substitutes) and urea stock; phosphorus-poor soil, so a larger dose; topped up from the waitlist after restock; waitlist #1.
+18  F007-1  Balwan Singh   other       12.0  mothbeans   DAP 85                                          25%       344
+          -> Got 25% of need; limited by phosphorus stock (DAP and substitutes) and urea stock; soil estimated (no soil test); waitlist #2.
+19  F002-2  Sunita Devi    other        2.0  mothbeans   DAP 20                                          28%        81
+          -> Got 28% of need; limited by phosphorus stock (DAP and substitutes) and urea stock; phosphorus-poor soil, so a larger dose; waitlist #3.
+----------------------------------------------------------------------------------------------------------------------
+
+Waitlist: 3 farmers. Run `python main.py restock DAP 500` when stock arrives.

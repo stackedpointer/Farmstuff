@@ -1,0 +1,30 @@
+Choose an option: 1
+Start a new season (clear earlier farmers)? (y/n): n
+
+========== Farmer 16: profile ==========
+Name: Rekha Devi
+District:  (numbered list of 10 districts)
+Choose district number: 6
+Village: Indri
+Total land (acres): 2
+Season: kharif (same as the other farmers)
+Do you have a Soil Health Card? (y/n): n
+
+Your soil: estimated from nearby fields (no soil test).
+Top crops for 2 acres in Karnal, kharif:
+   1. rice         score 0.58   good soil/climate fit; its fertiliser is in good supply
+      fertiliser for all your land: DAP 84 kg, urea 136 kg, MOP 43 kg
+   2. maize        score 0.09   fair soil/climate fit; its fertiliser is in good supply
+      fertiliser for all your land: DAP 84 kg, urea 136 kg, MOP 43 kg
+   3. blackgram    score 0.03   weak soil/climate fit; its fertiliser is in good supply
+      fertiliser for all your land: DAP 56 kg, urea 6 kg
+
+Choose crop number(s), e.g. 1 or 1,3: 1
+
+Saved Rekha Devi: rice on 2 acres
+
+Register another farmer? (y/n): n
+
+16 farmers registered so far. When everyone is done, the government runs:
+   python main.py distribute
+

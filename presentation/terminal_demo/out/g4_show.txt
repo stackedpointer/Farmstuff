@@ -1,0 +1,13 @@
+Choose an option: 3
+
+REGISTERED FARMERS (output/registered_farmers.csv)
+------------------------------------------------------------------------------------------
+ID       Name              District     Village       Crop         Acres   Farm
+------------------------------------------------------------------------------------------
+F001-1   Ramesh Kumar      Karnal       Gharaunda     rice           1.5    1.5
+F002-1   Sunita Devi       Sirsa        Dabwali       pigeonpeas       4      6
+   ...   (rows F002-2 to F013-2)
+F014-1   Neelam Saini      Jind         Julana        rice           1.2    1.2
+F015-1   Harpal Dahiya     Sonipat      Kharkhoda     maize            5      5
+F016-1   Rekha Devi        Karnal       Indri         rice             2      2
+------------------------------------------------------------------------------------------

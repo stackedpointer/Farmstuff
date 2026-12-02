@@ -1,0 +1,269 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+\definecolor{termbg}{HTML}{1E1E1E}
+\definecolor{termfg}{HTML}{E6E6E6}
+\definecolor{amrita}{HTML}{A4123F}
+\definecolor{typebg}{HTML}{EEF3FB}
+\definecolor{typeframe}{HTML}{0B1F5C}
+\definecolor{saybg}{HTML}{FFF6E5}
+\definecolor{sayframe}{HTML}{C47F00}
+
+\titleformat{\section}{\Large\bfseries\color{amrita}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{10pt}{6pt}
+
+\lstdefinestyle{terminal}{
+  basicstyle=\fontsize{7.6}{9}\selectfont\ttfamily\color{termfg},
+  backgroundcolor=\color{termbg}, frame=single, rulecolor=\color{termbg},
+  framesep=4pt, xleftmargin=4pt, xrightmargin=4pt,
+  breaklines=true, breakatwhitespace=true, postbreak={\mbox{\quad}},
+  columns=fixed, basewidth=0.53em, keepspaces=true, upquote=true,
+  aboveskip=4pt, belowskip=4pt}
+\lstdefinestyle{wide}{style=terminal,
+  basicstyle=\fontsize{6.6}{7.8}\selectfont\ttfamily\color{termfg}}
+\newcommand{\screen}[2][terminal]{\lstinputlisting[style=#1]{out/#2}}
+
+\newtcolorbox{typebox}{colback=typebg, colframe=typeframe, boxrule=0.6pt, arc=2pt,
+  left=6pt, right=6pt, top=3pt, bottom=3pt, fonttitle=\bfseries\small,
+  title={Type}, coltitle=white}
+\newtcolorbox{saybox}{colback=saybg, colframe=sayframe, boxrule=0.6pt, arc=2pt,
+  left=6pt, right=6pt, top=3pt, bottom=3pt, fonttitle=\bfseries\small,
+  title={What to say}, coltitle=white}
+\newcommand{\key}[1]{\tcbox[on line, boxsep=1pt, left=3pt, right=3pt, top=1pt, bottom=1pt,
+  colback=white, colframe=typeframe, boxrule=0.5pt, arc=2pt]{\ttfamily\small #1}}
+\newcommand{\enter}{\key{Enter}}
+
+\newcounter{step}
+\newcommand{\step}[2]{\clearpage\refstepcounter{step}\section{Step \thestep: #1}\label{#2}}
+\newcommand{\stepsame}[2]{\refstepcounter{step}\section{Step \thestep: #1}\label{#2}}
+
+\begin{document}
+
+% ------------------------------------------------------------------ cover
+\begin{center}
+\includegraphics[width=0.7\textwidth]{img/amrita_header.png}\par
+\vspace{0.8cm}
+{\LARGE\bfseries Crop Recommendation and Fair Resource Allocation System\par}
+\vspace{0.3cm}
+{\Large Terminal Demo: Step by Step\par}
+\vspace{0.4cm}
+Chaitanya Malhotra \quad Garveet Raj \quad Aarna Aneja\par
+\end{center}
+\vspace{0.4cm}
+
+\textbf{The story of the demo (about 6 minutes).} Fifteen farmers have already registered for the kharif season. One more farmer registers live. The government then shares a stock that is short of DAP. We show who gets what and why, how substitutes fill the DAP gap, how the waitlist is served when a new DAP truck arrives, and finally how our method compares with first-come-first-served.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{c l X c}
+\toprule
+\textbf{Step} & \textbf{Menu option} & \textbf{What it shows} & \textbf{Time}\\
+\midrule
+0 & -- & Before you present: one-time setup & --\\
+1 & start & The menu & 15 s\\
+2 & \key{2} & 15 farmers already registered & 30 s\\
+3 & \key{1} & A farmer registers live and sees the top 3 crops & 1 min\\
+4 & \key{3} & The new farmer is on the list & 15 s\\
+5 & \key{4} & Government distribution: priority, substitutes, waitlist & 2 min\\
+6 & \key{5} & New DAP arrives, the waitlist is served & 1 min\\
+7 & \key{6} & Comparison with first-come-first-served & 1 min\\
+8 & \key{7} & Brute-force check of our order & 30 s\\
+9 & \key{0} & Exit & --\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Step 0: Before you present}
+Do this once, before the presentation, on the laptop you will use.
+\begin{typebox}
+\ttfamily
+pip install -r requirements.txt\\
+python main.py setup \rmfamily\quad(downloads the data and trains the 3 models, about 30 seconds)
+\end{typebox}
+\begin{itemize}[itemsep=1pt]
+  \item Make the terminal window \textbf{full screen} and at least 120 characters wide, so the tables do not wrap.
+  \item Increase the terminal font size so the audience can read it.
+  \item To start the demo fresh, delete the \texttt{output} folder. The demo does not depend on anything in it.
+  \item Keep this guide open on your phone or printed. The keys to press are in the blue boxes.
+\end{itemize}
+
+% ------------------------------------------------------------------ 1
+\step{Start the program}{s1}
+\begin{typebox}
+\ttfamily python main.py
+\end{typebox}
+\screen{g1_menu.txt}
+\begin{saybox}
+\begin{itemize}[itemsep=1pt, leftmargin=*]
+  \item ``This is the terminal program an agriculture office would use. Everything is one menu.''
+  \item ``Options 1 to 3 are for farmers registering. Options 4 and 5 are for the government. Options 6 and 7 prove our method works.''
+\end{itemize}
+\end{saybox}
+
+% ------------------------------------------------------------------ 2
+\step{Load the farmers who already registered}{s2}
+\begin{typebox}
+\key{2} \enter
+\end{typebox}
+\screen{g2_load.txt}
+\begin{saybox}
+\begin{itemize}[itemsep=1pt, leftmargin=*]
+  \item ``Fifteen farmers have already registered, from all ten Haryana districts.''
+  \item ``The \emph{Farm} column is the farmer's total land. It decides if they are marginal, small or other, even when the land is split between two crops, like Sunita Devi with pigeonpeas and mothbeans.''
+  \item ``Some farmers have a Soil Health Card. For the others, our KNN model estimates the soil.''
+\end{itemize}
+\end{saybox}
+
+% ------------------------------------------------------------------ 3
+\step{A new farmer registers live}{s3}
+\begin{typebox}
+\key{1} \enter\quad then answer:\quad
+\key{n} (keep the other farmers)\quad
+\key{Rekha Devi}\quad
+\key{6} (Karnal)\quad
+\key{Indri}\quad
+\key{2} (acres)\quad
+\key{n} (no soil card)\quad
+\key{1} (rice)\quad
+\key{n} (no more farmers)
+\end{typebox}
+\screen{g3_register.txt}
+\begin{saybox}
+\begin{itemize}[itemsep=1pt, leftmargin=*]
+  \item ``Rekha Devi has 2 acres in Karnal and no soil card, so the soil is estimated from nearby fields.''
+  \item ``She sees the three best crops. The score uses three things: how well the crop suits her soil and climate (random forest), how much income it gives, and whether its fertiliser is actually in stock.''
+  \item ``Each crop also shows the fertiliser she would need for her whole farm.''
+  \item \textit{Optional:} type a wrong answer on purpose (for example a letter where a number is asked). The program says what it expects and asks again.
+\end{itemize}
+\end{saybox}
+
+% ------------------------------------------------------------------ 4
+\step{Show the registered farmers}{s4}
+\begin{typebox}
+\key{3} \enter
+\end{typebox}
+\screen{g4_show.txt}
+\begin{saybox}
+``Rekha Devi is now farmer F016. Registration is closed, and the government can share the stock.''
+\end{saybox}
+
+% ------------------------------------------------------------------ 5
+\step{The government distributes the stock}{s5}
+\begin{typebox}
+\key{4} \enter\quad then\quad \key{3} (demo stock, DAP short)\quad \enter\ (fairness floor 25\%)
+\end{typebox}
+\screen[wide]{g5_distribute.txt}
+\begin{saybox}
+Point at three parts of the table:
+\begin{enumerate}[itemsep=2pt, leftmargin=*]
+  \item \textbf{Rows 1--8: the order.} ``The table is in priority order, taken from our max-heap. Priority is the extra crop income per rupee of fertiliser, with a bonus for small and marginal farmers. That is why Rekha Devi, a marginal farmer, is second.''
+  \item \textbf{Rows 9--12: substitutes.} ``Here DAP ran out. Instead of stopping, the knapsack dynamic program picks the cheapest mix of SSP and NPK bags that gives the same phosphorus. The reason column says exactly what was swapped.''
+  \item \textbf{Rows 13--19: the waitlist.} ``These farmers could not be fully served, but every one of them still got at least 25\% of their need. That is the fairness floor: first everyone gets 25\%, then the rest is topped up by priority. Under first-come-first-served, late farmers get nothing.''
+\end{enumerate}
+Then point at \textbf{STOCK USED}: ``All phosphorus products are fully used and nothing is wasted. The per-farmer table at the bottom is what each farmer actually takes home.''
+\end{saybox}
+
+% ------------------------------------------------------------------ 6
+\step{A new DAP truck arrives}{s6}
+\begin{typebox}
+\key{5} \enter\quad then\quad \key{2} (DAP)\quad \key{600} (kg)\quad \enter\ (no extra subsidy)
+\end{typebox}
+\screen[wide]{g6_restock.txt}
+\begin{saybox}
+\begin{itemize}[itemsep=1pt, leftmargin=*]
+  \item ``600 kg of DAP has arrived. The program reloads the saved season and serves the waitlist in priority order, also a max-heap.''
+  \item ``Six waitlisted farmers were topped up, and the reason now says \emph{topped up from the waitlist after restock}. Only three are still waiting.''
+  \item ``Nobody had to come back and queue again. Their place was kept.''
+\end{itemize}
+\end{saybox}
+
+% ------------------------------------------------------------------ 7
+\step{Compare with first-come-first-served}{s7}
+\begin{typebox}
+\key{6} \enter
+\end{typebox}
+\screen{g7_compare.txt}
+\begin{saybox}
+\begin{itemize}[itemsep=1pt, leftmargin=*]
+  \item ``This uses the bigger sample of 60 farmers. Same farmers, same stock, shared three ways. First-come-first-served is averaged over 20 random arrival orders.''
+  \item ``Our system creates \textbf{Rs 17.1 lakh} of extra crop income against \textbf{Rs 8.3 lakh}, about double.''
+  \item ``Under first-come-first-served, about \textbf{37 farmers get nothing}. With our system, \textbf{none}.''
+  \item ``Small and marginal farmers get \textbf{76\%} of their need met instead of \textbf{37\%}.''
+  \item ``The middle column shows that the priority queue fixes fairness, and substitutes add the rest of the income.''
+\end{itemize}
+\end{saybox}
+
+% ------------------------------------------------------------------ 8
+\stepsame{Check our order against brute force}{s8}
+\begin{typebox}
+\key{7} \enter\quad (takes about 10 seconds)
+\end{typebox}
+\screen{g8_check.txt}
+\begin{saybox}
+\begin{itemize}[itemsep=1pt, leftmargin=*]
+  \item ``Serving by priority is a greedy method. To check it, we take 6 farmers and try all 720 possible orders.''
+  \item ``Our heap order reaches 73\% to 100\% of the best possible order. It is not always perfect, because of diminishing returns, and we say so honestly.''
+  \item ``Brute force only works for tiny groups: 10 farmers would take hours. The heap handles 60 farmers in a fraction of a second.''
+\end{itemize}
+\end{saybox}
+
+% ------------------------------------------------------------------ 9
+\step{Exit}{s9}
+\begin{typebox}
+\key{0} \enter
+\end{typebox}
+\screen{g9_exit.txt}
+\begin{saybox}
+``Everything we showed is also saved: \texttt{allocations.csv} for the office records, and the season state so the waitlist survives until the next truck arrives.''
+\end{saybox}
+
+% ------------------------------------------------------------------ Q&A
+\section{Likely questions}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.2cm} X}
+\toprule
+\textbf{Question} & \textbf{Short answer}\\
+\midrule
+Why is Manju Lather (marginal) only at 44\% before the restock? & Her crop, blackgram on 0.8 acre, gives little extra income per rupee, so even with the marginal bonus her priority is lower. The fairness floor still gave her more than 25\%, and the restock filled her to 100\%.\\
+Why did Mahender Malik (9 acres) get a full share? & Cotton gives high extra income per rupee, so his priority is high even without a bonus. His DAP gap was filled with NPK mixes, not taken from smaller farmers.\\
+Where do the numbers come from? & Doses from ICAR, prices from MSP 2025--26, yield levels from an XGBoost model trained on real Haryana crop and rainfall data.\\
+What if the soil card is missing? & A k-nearest-neighbours model estimates N, P, K and pH from soil samples in the same district.\\
+Can the fairness floor change? & Yes, it is asked in step 5. On the 60-farmer sample, 0\% leaves 16 farmers with nothing; 25\% is the lowest value that leaves nobody out.\\
+Is the data real? & Crop production, rainfall and the crop dataset are real. Soil samples and farmers are practice data, because real farmer records are not public.\\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.4cm}
+\section{Quick key sheet}
+\normalsize
+\begin{tabularx}{\textwidth}{c X}
+\toprule
+\textbf{Step} & \textbf{Keys}\\
+\midrule
+1 & \texttt{python main.py}\\
+2 & \key{2}\\
+3 & \key{1}\ \key{n}\ \key{Rekha Devi}\ \key{6}\ \key{Indri}\ \key{2}\ \key{n}\ \key{1}\ \key{n}\\
+4 & \key{3}\\
+5 & \key{4}\ \key{3}\ \enter\\
+6 & \key{5}\ \key{2}\ \key{600}\ \enter\\
+7 & \key{6}\\
+8 & \key{7}\\
+9 & \key{0}\\
+\bottomrule
+\end{tabularx}
+
+\end{document}

@@ -1,0 +1,88 @@
+Choose an option: 4
+Which stock?
+   1. Sample stock (DAP short)
+   2. Small stock (tight on everything)
+   3. Demo stock for the 15 ready-made farmers (DAP short)
+Choose stock number: 3
+Fairness floor in % (Enter = 25): 
+
+GOVERNMENT DISTRIBUTION: 16 farmers, 19 crop requests, stock from stock_demo.csv
+
+ALLOCATION (in priority order)
+----------------------------------------------------------------------------------------------------------------------
+#   ID      Name           Class      Acres  Crop        Products (kg)                                   Met   Subsidy
+----------------------------------------------------------------------------------------------------------------------
+1   F004-1  Kavita Saini   marginal     2.2  pigeonpeas  DAP 80, urea 10                                100%     1,110
+          -> Full share: marginal farmer, priority #1; soil estimated (no soil test).
+2   F016-1  Rekha Devi     marginal     2.0  rice        DAP 85, urea 140, MOP 45                       100%     2,328
+          -> Full share: marginal farmer, priority #2; soil estimated (no soil test).
+3   F001-1  Ramesh Kumar   marginal     1.5  rice        DAP 65, urea 105, MOP 35                       100%     1,784
+          -> Full share: marginal farmer, priority #3; soil estimated (no soil test).
+4   F008-1  Poonam Sheoran small        2.0  cotton      DAP 85, urea 180, MOP 65                       100%     1,950
+          -> Full share: small farmer, priority #4.
+5   F005-1  Suresh Rana    small        3.5  rice        DAP 185, urea 225, MOP 80                      100%     3,167
+          -> Full share: small farmer, priority #5; phosphorus-poor soil, so a larger dose.
+6   F014-1  Neelam Saini   marginal     1.2  rice        DAP 55, urea 80, MOP 30                        100%     1,490
+          -> Full share: marginal farmer, priority #6; soil estimated (no soil test).
+7   F006-1  Geeta Hooda    marginal     1.8  maize       DAP 80, urea 125, MOP 40                       100%     2,131
+          -> Full share: marginal farmer, priority #7; soil estimated (no soil test).
+8   F015-1  Harpal Dahiya  other        5.0  maize       DAP 215, urea 340, MOP 110                     100%     1,734
+          -> Full share: priority #8; soil estimated (no soil test).
+9   F003-1  Mahender Malik other        9.0  cotton      DAP 195, NPK12 145, NPK10 150, urea 805, MOP 115 100%     3,393
+          -> Full share: priority #9; got NPK_10_26_26 + NPK_12_32_16 instead of DAP (DAP ran out, same phosphorus); soil estimated (no soil test).
+10  F012-1  Anita Yadav    marginal     2.4  maize       DAP 30, SSP 100, NPK12 55, urea 180, MOP 40    100%     2,927
+          -> Full share: marginal farmer, priority #10; got NPK_12_32_16 + SSP instead of DAP (DAP ran out, same phosphorus); soil estimated (no soil test).
+11  F011-1  Krishan Kadian small        4.0  pigeonpeas  DAP 45, SSP 380, urea 55                       100%     1,869
+          -> Full share: small farmer, priority #11; got SSP instead of DAP (DAP ran out, same phosphorus); phosphorus-poor soil, so a larger dose.
+12  F009-1  Rajbir Yadav   other        7.5  rice        DAP 80, SSP 420, urea 605, MOP 125              71%     2,130
+          -> Got 71% of need; got SSP instead of DAP (DAP ran out, same phosphorus); limited by phosphorus stock (DAP and substitutes); soil estimated (no soil test); waitlist #1.
+13  F008-2  Poonam Sheoran small        2.5  mungbean    DAP 20, urea 30                                 28%       251
+          -> Got 28% of need; limited by phosphorus stock (DAP and substitutes); waitlist #2.
+14  F013-1  Satbir Sangwan other        6.0  cotton      DAP 80, urea 605, MOP 195                       25%     1,857
+          -> Got 25% of need; limited by phosphorus stock (DAP and substitutes); phosphorus-poor soil, so a larger dose; waitlist #3.
+15  F010-1  Manju Lather   marginal     0.8  blackgram   DAP 10, urea 10                                 44%       165
+          -> Got 44% of need; limited by phosphorus stock (DAP and substitutes); soil estimated (no soil test); waitlist #4.
+16  F002-1  Sunita Devi    other        4.0  pigeonpeas  DAP 45, urea 5                                  26%       187
+          -> Got 26% of need; limited by phosphorus stock (DAP and substitutes) and urea stock; phosphorus-poor soil, so a larger dose; waitlist #5.
+17  F013-2  Satbir Sangwan other        4.0  mungbean    DAP 40                                          28%       162
+          -> Got 28% of need; limited by phosphorus stock (DAP and substitutes) and urea stock; phosphorus-poor soil, so a larger dose; waitlist #6.
+18  F007-1  Balwan Singh   other       12.0  mothbeans   DAP 85                                          25%       344
+          -> Got 25% of need; limited by phosphorus stock (DAP and substitutes) and urea stock; soil estimated (no soil test); waitlist #7.
+19  F002-2  Sunita Devi    other        2.0  mothbeans   DAP 20                                          28%        81
+          -> Got 28% of need; limited by phosphorus stock (DAP and substitutes) and urea stock; phosphorus-poor soil, so a larger dose; waitlist #8.
+----------------------------------------------------------------------------------------------------------------------
+
+STOCK USED
+  DAP            used    1,500 kg of    1,500 kg   (left 0)
+  SSP            used      900 kg of      900 kg   (left 0)
+  NPK_12_32_16   used      200 kg of      200 kg   (left 0)
+  NPK_10_26_26   used      150 kg of      150 kg   (left 0)
+  urea           used    3,500 kg of    3,500 kg   (left 0)
+  MOP            used      880 kg of    1,000 kg   (left 120)
+  subsidy        used Rs     29,059 of Rs 40,000
+
+Waitlist: 8 farmers. Run `python main.py restock DAP 500` when stock arrives.
+
+PER FARMER
+----------------------------------------------------------------------------------------------------------------------
+ID    Name              Class     Crops                                       Fertiliser   Met    Subsidy
+----------------------------------------------------------------------------------------------------------------------
+F001  Ramesh Kumar      marginal  rice 1.5 ac                                     205 kg  100%      1,784
+F002  Sunita Devi       other     pigeonpeas 4 ac, mothbeans 2 ac                  70 kg   26%        268
+F003  Mahender Malik    other     cotton 9 ac                                   1,410 kg  100%      3,393
+F004  Kavita Saini      marginal  pigeonpeas 2.2 ac                                90 kg  100%      1,110
+F005  Suresh Rana       small     rice 3.5 ac                                     490 kg  100%      3,167
+F006  Geeta Hooda       marginal  maize 1.8 ac                                    245 kg  100%      2,131
+F007  Balwan Singh      other     mothbeans 12 ac                                  85 kg   25%        344
+F008  Poonam Sheoran    small     cotton 2 ac, mungbean 2.5 ac                    380 kg   68%      2,202
+F009  Rajbir Yadav      other     rice 7.5 ac                                   1,230 kg   71%      2,130
+F010  Manju Lather      marginal  blackgram 0.8 ac                                 20 kg   44%        165
+F011  Krishan Kadian    small     pigeonpeas 4 ac                                 480 kg  100%      1,869
+F012  Anita Yadav       marginal  maize 2.4 ac                                    405 kg  100%      2,927
+F013  Satbir Sangwan    other     cotton 6 ac, mungbean 4 ac                      920 kg   26%      2,019
+F014  Neelam Saini      marginal  rice 1.2 ac                                     165 kg  100%      1,490
+F015  Harpal Dahiya     other     maize 5 ac                                      665 kg  100%      1,734
+F016  Rekha Devi        marginal  rice 2 ac                                       270 kg  100%      2,328
+----------------------------------------------------------------------------------------------------------------------
+Saved output/allocations.csv and output/state.json
+

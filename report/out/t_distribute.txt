@@ -2,6 +2,7 @@ Choose an option: 4
 Which stock?
    1. Sample stock (DAP short)
    2. Small stock (tight on everything)
+   3. Demo stock for the 15 ready-made farmers (DAP short)
 Choose stock number: 2
 Fairness floor in % (Enter = 25): 
 

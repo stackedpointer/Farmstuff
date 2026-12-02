@@ -1,0 +1,8 @@
+Choose an option: 7
+
+BRUTE-FORCE CHECK: 6 farmers, every serving order tried
+  trial 1: heap order 175,039 | best order 241,339 | heap reaches 72.5% of best
+  trial 2: heap order 171,070 | best order 171,070 | heap reaches 100.0% of best
+  trial 3: heap order 78,990 | best order 83,540 | heap reaches 94.6% of best
+took 8.7 s
+
